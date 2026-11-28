@@ -1600,6 +1600,30 @@ body.banca-home .mobile-nav{background:#fff!important}
 @keyframes tipHop{0%,100%{transform:translateY(0)}30%{transform:translateY(-9px)}55%{transform:translateY(0)}75%{transform:translateY(-4px)}}
 .assistant-nav-icon.tip-hop{animation:tipHop .7s ease 1}
 @media (prefers-reduced-motion: reduce){#bancaTip{transition:none}}
+/* padrão nas outras abas (28/11): verdes da tenda, branco, amarelo só no botão principal */
+body.banca-home .btn{background:#B8D5B2;color:#0E3A22;border:1.5px solid #9fc49a}
+body.banca-home .btn.alt{background:#fff;color:#0E3A22;border:1.5px solid #9fc49a}
+body.banca-home .btn:disabled{background:#e9eee7;color:#7b897f;border-color:#dfe6dc}
+body.banca-home .cart-minimum-progress span{background:#9fc49a}
+.banca-note-msg{background:#E3EFE0;border:1px solid #cfe1ca;color:#0E3A22}
+.banca-note-lines .nl-c button{background:#E3EFE0}
+.banca-note-lines .nl-c button.rm{background:#fdecea}
+.banca-note-actions .back{background:#fff;border:1.5px solid #9fc49a;color:#0E3A22}
+.banca-pref{border:1px solid #e6ebe4;box-shadow:none}
+.banca-pref-chips button{border-color:#e6ebe4}
+.banca-pref-chips button.on{border-color:#9fc49a;background:#B8D5B2;color:#0E3A22}
+.banca-pref textarea{border-color:#e6ebe4;background:#fff}
+.banca-info-qty button{background:#E3EFE0}
+.banca-info-sheet .value-sale-open{border:1.5px solid #9fc49a;color:#0E3A22}
+.banca-info-price{color:#0E3A22}
+.banca-info{background:#E3EFE0;color:#0E3A22}
+body.banca-home #valueSaleSheet .value-sale-preset{border-color:#9fc49a;color:#0E3A22}
+body.banca-home #valueSaleSheet .value-sale-add{background:#FDC828;color:#0E3A22}
+body.banca-home #valueSaleSheet .close{color:#0E3A22}
+body.banca-home #valueSaleSheet input{border-color:#e6ebe4}
+body.banca-home .opt.sel,body.banca-home .checkout-choice-card.sel{border-color:#9fc49a;background:#EEF6EC}
+body.banca-home .opt.sel .r{border-color:#0E3A22!important}
+body.banca-home .checkout-choice-card.sel .r{border-color:#0E3A22}
 </style>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.117.1';
