@@ -4,6 +4,10 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const products = [
+  { id:'m-1', name:'Café Maratá 250 g', price:13.46, old_price:null, category:'Mercearia', image:'', available:true, resale_enabled:false, resale_price:null, resale_min_qty:null, resale_unit:'un', variant_group:'cafe', variant_label:'Econômico', variant_rank:1 },
+  { id:'m-2', name:'Café Pilão 250 g', price:19.99, old_price:null, category:'Mercearia', image:'', available:true, resale_enabled:false, resale_price:null, resale_min_qty:null, resale_unit:'un', variant_group:'cafe', variant_label:'Mais vendido', variant_rank:2 },
+  { id:'m-3', name:'Café Santa Clara 250 g', price:23.79, old_price:null, category:'Mercearia', image:'', available:true, resale_enabled:false, resale_price:null, resale_min_qty:null, resale_unit:'un', variant_group:'cafe', variant_label:'Premium', variant_rank:3 },
+  { id:'m-4', name:'Sal refinado Lebre 1 kg', price:4.09, old_price:null, category:'Mercearia', image:'', available:true, resale_enabled:false, resale_price:null, resale_min_qty:null, resale_unit:'un' },
   { id:'f-01', name:'Banana prata (palma)', price:7.99, old_price:null, category:'Frutas', image:'', available:true, resale_enabled:false, resale_price:null, resale_min_qty:null, resale_unit:'un' },
   { id:'f-02', name:'Mamão (kg)', price:11.99, old_price:null, category:'Frutas', image:'', available:true, resale_enabled:false, resale_price:null, resale_min_qty:null, resale_unit:'kg' },
   { id:'f-03', name:'Uva (500g)', price:11.99, old_price:null, category:'Frutas', image:'', available:true, resale_enabled:false, resale_price:null, resale_min_qty:null, resale_unit:'un' },
@@ -61,7 +65,7 @@ const rules = [];
         route => route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(products)}));
       await page.route(u => u.hostname==='127.0.0.1' && u.pathname==='/loja.html', route => route.fulfill({status:200,contentType:'text/html',body:html}));
       await page.goto(url,{waitUntil:'domcontentloaded'});
-      await page.waitForFunction(() => document.querySelectorAll('#homeProductSections .product').length===6, null, {timeout:15000});
+      await page.waitForFunction(() => n => document.querySelectorAll('#homeProductSections .product').length===n, products.length, {timeout:15000});
       return {page,errors};
     };
     // sem a flag: loja de sempre
@@ -76,7 +80,7 @@ const rules = [];
     assert.equal(await page.locator('.mobile-nav').isVisible(), true, 'menu de baixo continua');
     assert.match(await page.locator('.mobile-nav .tab-button[data-page="Home"]').textContent(), /Feira/);
     assert.match(await page.locator('.mobile-nav .tab-button[data-page="Cart"]').textContent(), /Cesta/);
-    assert.deepEqual((await page.locator('.banca-tabs button').allTextContents()).map(t=>t.replace(/^[^A-Za-zÀ-ú]+/,'')), ['Frutas','Verduras','Pescados']);
+    assert.deepEqual((await page.locator('.banca-tabs button').allTextContents()).map(t=>t.replace(/^[^A-Za-zÀ-ú]+/,'')), ['Frutas','Verduras','Pescados','Mercearia']);
     assert.match(await page.locator('.banca-sign').textContent(), /Setor das Frutas/);
     assert.equal(await page.locator('#bancaBasket').isVisible(), true, 'balcão visível');
     assert.equal(await page.locator('[data-banca-note]').isDisabled(), true, 'nota desabilitada com cesta vazia');
@@ -170,6 +174,20 @@ const rules = [];
       await tp.waitForTimeout(300);
       assert.equal(await tp.locator('#bancaTip').isVisible(), false, '✕ fecha o balão');
       assert.deepEqual(te, [], te.join('\n')); await tp.close(); }
+    // marcas: um cartão com 3 opções, troca a marca e põe a escolhida na cesta
+    { const {page:mp,errors:me} = await open('http://127.0.0.1/loja.html?banca=1');
+      await mp.waitForSelector('#bancaHome .banca-crate');
+      await mp.locator('#bancaHome .banca-tabs button', {hasText:'Mercearia'}).click();
+      assert.equal(await mp.locator('#bancaPanel .banca-crate').count(), 2, 'café vira 1 cartão + sal');
+      assert.match(await mp.locator('[data-banca-id="m-2"] .banca-tag').textContent(), /Pilão/, 'padrão é o mais vendido');
+      assert.equal(await mp.locator('[data-banca-id="m-2"] .banca-vars-pills button').count(), 3);
+      await mp.locator('[data-banca-id="m-2"] [data-banca-variant="m-1"]').click();
+      await mp.waitForSelector('[data-banca-id="m-1"]');
+      assert.match(await mp.locator('[data-banca-id="m-1"] .banca-vars small').textContent(), /Econômico/);
+      await mp.locator('[data-banca-add="m-1"]').click();
+      assert.ok(await mp.evaluate(() => JSON.parse(localStorage.getItem('feiraja_cart_v1'))['m-1'] > 0), 'marca escolhida vai pra cesta');
+      await mp.screenshot({path:'/tmp/banca-marcas.png'});
+      assert.deepEqual(me, [], me.join('\n')); await mp.close(); }
     console.log('modo-feira ok');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });
