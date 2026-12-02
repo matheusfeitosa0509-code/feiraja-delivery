@@ -7,7 +7,7 @@ const products = [
   { id:'m-1', name:'Café Maratá 250 g', price:13.46, old_price:null, category:'Mercearia', image:'', available:true, resale_enabled:false, resale_price:null, resale_min_qty:null, resale_unit:'un', variant_group:'cafe', variant_label:'Econômico', variant_rank:1 },
   { id:'m-2', name:'Café Pilão 250 g', price:19.99, old_price:null, category:'Mercearia', image:'', available:true, resale_enabled:false, resale_price:null, resale_min_qty:null, resale_unit:'un', variant_group:'cafe', variant_label:'Mais vendido', variant_rank:2 },
   { id:'m-3', name:'Café Santa Clara 250 g', price:23.79, old_price:null, category:'Mercearia', image:'', available:true, resale_enabled:false, resale_price:null, resale_min_qty:null, resale_unit:'un', variant_group:'cafe', variant_label:'Premium', variant_rank:3 },
-  { id:'m-4', name:'Sal refinado Lebre 1 kg', price:4.09, old_price:null, category:'Mercearia', image:'', available:true, resale_enabled:false, resale_price:null, resale_min_qty:null, resale_unit:'un' },
+  { id:'m-4', name:'Sal refinado Lebre 1 kg', price:4.09, old_price:5.09, category:'Mercearia', image:'', available:true, resale_enabled:false, resale_price:null, resale_min_qty:null, resale_unit:'un' },
   { id:'f-01', name:'Banana prata (palma)', price:7.99, old_price:null, category:'Frutas', image:'', available:true, resale_enabled:false, resale_price:null, resale_min_qty:null, resale_unit:'un' },
   { id:'f-02', name:'Mamão (kg)', price:11.99, old_price:null, category:'Frutas', image:'', available:true, resale_enabled:false, resale_price:null, resale_min_qty:null, resale_unit:'kg' },
   { id:'f-03', name:'Uva (500g)', price:11.99, old_price:null, category:'Frutas', image:'', available:true, resale_enabled:false, resale_price:null, resale_min_qty:null, resale_unit:'un' },
@@ -186,6 +186,9 @@ const rules = [];
       assert.match(await mp.locator('[data-banca-id="m-1"] .banca-vars small').textContent(), /Econômico/);
       await mp.locator('[data-banca-add="m-1"]').click();
       assert.ok(await mp.evaluate(() => JSON.parse(localStorage.getItem('feiraja_cart_v1'))['m-1'] > 0), 'marca escolhida vai pra cesta');
+      assert.equal((await mp.locator('[data-banca-id="m-4"] .banca-pct').textContent()).trim(), '-20%', 'promoção mostra % verde');
+      assert.match(await mp.locator('[data-banca-id="m-4"] .banca-price s').textContent(), /5,09/, 'preço antigo riscado');
+      assert.equal(await mp.locator('[data-banca-id="m-1"] .banca-pct').count(), 0, 'sem promoção, sem %');
       await mp.screenshot({path:'/tmp/banca-marcas.png'});
       assert.deepEqual(me, [], me.join('\n')); await mp.close(); }
     console.log('modo-feira ok');
