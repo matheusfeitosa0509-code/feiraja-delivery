@@ -27,7 +27,7 @@ const rules = [];
   const bootstrap = '<script>' +
     'window.__testSupabase={' +
     'auth:{getSession:async()=>({data:{session:null},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null})},' +
-    'from:table=>{const q={select(){return q},eq(){return q},neq(){return q},in(){return q},order(){return q},limit(){return q},range(){return q},gte(){return q},lte(){return q},or(){return q},not(){return q},is(){return q},insert(){return q},update(){return q},delete(){return q},upsert(){return q},maybeSingle:async()=>({data:null,error:null}),single:async()=>({data:null,error:null}),then(ok,fail){const data=table==="product_sales_rules"?[{"product_id":"f-02","sale_unit":"kg","quantity_step":0.5,"min_quantity":0.5,"max_quantity":100,"allow_value_sale":true,"value_min_kg":0.5},{"product_id":"v-01","sale_unit":"kg","quantity_step":0.5,"min_quantity":0.5,"max_quantity":100,"allow_value_sale":false,"value_min_kg":0.5},{"product_id":"p-01","sale_unit":"kg","quantity_step":0.5,"min_quantity":0.5,"max_quantity":100,"allow_value_sale":false,"value_min_kg":0.5}]:[];return Promise.resolve({data,error:null}).then(ok,fail)}};return q;},' +
+    'from:table=>{const q={select(){return q},eq(){return q},neq(){return q},in(){return q},order(){return q},limit(){return q},range(){return q},gte(){return q},lte(){return q},or(){return q},not(){return q},is(){return q},insert(){return q},update(){return q},delete(){return q},upsert(){return q},maybeSingle:async()=>({data:null,error:null}),single:async()=>({data:null,error:null}),then(ok,fail){const data=table==="cestas"?[{"id":"hortifruti","nome":"Cesta Hortifrúti da semana","descricao":"O básico da feira.","emoji":"🥬","sort_order":1,"cesta_itens":[{"product_id":"f-01","quantidade":1,"sort_order":1},{"product_id":"v-01","quantidade":1,"sort_order":2},{"product_id":"v-02","quantidade":2,"sort_order":3},{"product_id":"nao-existe","quantidade":1,"sort_order":4}]}]:table==="product_sales_rules"?[{"product_id":"f-02","sale_unit":"kg","quantity_step":0.5,"min_quantity":0.5,"max_quantity":100,"allow_value_sale":true,"value_min_kg":0.5},{"product_id":"v-01","sale_unit":"kg","quantity_step":0.5,"min_quantity":0.5,"max_quantity":100,"allow_value_sale":false,"value_min_kg":0.5},{"product_id":"p-01","sale_unit":"kg","quantity_step":0.5,"min_quantity":0.5,"max_quantity":100,"allow_value_sale":false,"value_min_kg":0.5}]:[];return Promise.resolve({data,error:null}).then(ok,fail)}};return q;},' +
     'rpc:async()=>({data:false,error:null}),functions:{invoke:async()=>({data:{},error:null})},' +
     'storage:{from:()=>({upload:async()=>({data:{},error:null}),remove:async()=>({data:[],error:null}),getPublicUrl:()=>({data:{publicUrl:""}})})},' +
     'channel:()=>({on(){return this},subscribe(){return this}}),removeChannel:async()=>({})' +
@@ -80,7 +80,8 @@ const rules = [];
     assert.equal(await page.locator('.mobile-nav').isVisible(), true, 'menu de baixo continua');
     assert.match(await page.locator('.mobile-nav .tab-button[data-page="Home"]').textContent(), /Feira/);
     assert.match(await page.locator('.mobile-nav .tab-button[data-page="Cart"]').textContent(), /Cesta/);
-    assert.deepEqual((await page.locator('.banca-tabs button').allTextContents()).map(t=>t.replace(/^[^A-Za-zÀ-ú]+/,'')), ['Frutas','Verduras','Pescados','Mercearia']);
+    await page.locator('.banca-tabs button',{hasText:'Cestas'}).waitFor({timeout:5000});
+    assert.deepEqual((await page.locator('.banca-tabs button').allTextContents()).map(t=>t.replace(/^[^A-Za-zÀ-ú]+/,'')), ['Frutas','Cestas','Verduras','Pescados','Mercearia']);
     assert.match(await page.locator('.banca-sign').textContent(), /Setor das Frutas/);
     assert.equal(await page.locator('#bancaBasket').isVisible(), true, 'balcão visível');
     assert.equal(await page.locator('[data-banca-note]').isDisabled(), true, 'nota desabilitada com cesta vazia');
@@ -119,7 +120,7 @@ const rules = [];
     await page.locator('[data-banca-minus="f-01"]').click();
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('feiraja_cart_v1'))['f-01']), 1);
     // trocar de setor pela aba
-    await page.locator('[data-banca-tab="2"]').click();
+    await page.locator('#bancaHome .banca-tabs button',{hasText:'Pescados'}).click();
     assert.match(await page.locator('.banca-sign').textContent(), /Setor dos Pescados/);
     assert.match(await page.locator('.banca-tabs button.on').textContent(), /Pescados/);
     // busca
@@ -158,7 +159,7 @@ const rules = [];
     // balãozinho do robô: sugere o que combina, + põe na cesta, ✕ fecha
     { const {page:tp,errors:te} = await open('http://127.0.0.1/loja.html?banca=1&balao=1');
       await tp.waitForSelector('#bancaHome .banca-crate');
-      await tp.locator('[data-banca-tab="2"]').click();
+      await tp.locator('#bancaHome .banca-tabs button',{hasText:'Pescados'}).click();
       await tp.locator('[data-banca-add="p-01"]').click();
       await tp.waitForSelector('#bancaTip.show', {timeout:5000});
       const msg = await tp.locator('#bancaTip .tip-msg b').textContent();
@@ -190,6 +191,14 @@ const rules = [];
       assert.match(await mp.locator('[data-banca-id="m-4"] .banca-price s').textContent(), /5,09/, 'preço antigo riscado');
       assert.equal(await mp.locator('[data-banca-id="m-1"] .banca-pct').count(), 0, 'sem promoção, sem %');
       await mp.screenshot({path:'/tmp/banca-marcas.png'});
+      // cestas prontas: aba própria, item inexistente some, botão põe tudo no balcão
+      await mp.locator('#bancaHome .banca-tabs button', {hasText:'Cestas'}).click();
+      await mp.waitForSelector('#bancaPanel .banca-cesta');
+      assert.equal(await mp.locator('#bancaPanel .banca-cesta li').count(), 3, 'só itens que existem');
+      await mp.locator('[data-banca-cesta="hortifruti"]').click();
+      const cartC = await mp.evaluate(() => JSON.parse(localStorage.getItem('feiraja_cart_v1')));
+      assert.ok(cartC['f-01']>0 && cartC['v-01']>0 && cartC['v-02']>=2, 'cesta inteira no balcão: '+JSON.stringify(cartC));
+      await mp.screenshot({path:'/tmp/banca-cestas.png'});
       assert.deepEqual(me, [], me.join('\n')); await mp.close(); }
     console.log('modo-feira ok');
   } finally { await browser.close(); }
