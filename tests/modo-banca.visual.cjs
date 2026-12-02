@@ -81,7 +81,7 @@ const rules = [];
     assert.match(await page.locator('.mobile-nav .tab-button[data-page="Home"]').textContent(), /Feira/);
     assert.match(await page.locator('.mobile-nav .tab-button[data-page="Cart"]').textContent(), /Cesta/);
     await page.locator('.banca-tabs button',{hasText:'Cestas'}).waitFor({timeout:5000});
-    assert.deepEqual((await page.locator('.banca-tabs button').allTextContents()).map(t=>t.replace(/^[^A-Za-zÀ-ú]+/,'')), ['Frutas','Cestas','Verduras','Pescados','Mercearia']);
+    assert.deepEqual((await page.locator('.banca-tabs button').allTextContents()).map(t=>t.replace(/^[^A-Za-zÀ-ú]+/,'')), ['Cestas','Frutas','Verduras','Pescados','Mercearia']);
     assert.match(await page.locator('.banca-sign').textContent(), /Setor das Frutas/);
     assert.equal(await page.locator('#bancaBasket').isVisible(), true, 'balcão visível');
     assert.equal(await page.locator('[data-banca-note]').isDisabled(), true, 'nota desabilitada com cesta vazia');
