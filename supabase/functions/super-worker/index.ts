@@ -527,6 +527,7 @@ Deno.serve(async (req: Request) => {
           id: p.id, kit_id: p.kit_id, name: p.name, description: p.description, category: "Kits do dia 🧺", image: p.image,
           price: normalPriceCents / 100, qty, sale_mode: "kit", line_total_cents: lineTotalCents,
           is_kit: true, product_type: "combo", kit_items: p.kit_items,
+          ...(itemPreferencesById.has(String(p.id)) ? itemPreferencesById.get(String(p.id))! : { item_note: '', substitution_preference: 'call' }),
         });
         continue;
       }

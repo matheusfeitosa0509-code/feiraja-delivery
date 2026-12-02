@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
+const cestaProduct = { id:'m-5', name:'Cesta Básica com 14 itens', price:79.9, category:'Cestas', cesta_comp:'comp1', image:'', available:true, resale_enabled:false, resale_price:null, resale_min_qty:null, resale_unit:'un' };
 const products = [
   { id:'m-1', name:'Café Maratá 250 g', price:13.46, old_price:null, category:'Mercearia', image:'', available:true, resale_enabled:false, resale_price:null, resale_min_qty:null, resale_unit:'un', variant_group:'cafe', variant_label:'Econômico', variant_rank:1 },
   { id:'m-2', name:'Café Pilão 250 g', price:19.99, old_price:null, category:'Mercearia', image:'', available:true, resale_enabled:false, resale_price:null, resale_min_qty:null, resale_unit:'un', variant_group:'cafe', variant_label:'Mais vendido', variant_rank:2 },
@@ -27,7 +28,7 @@ const rules = [];
   const bootstrap = '<script>' +
     'window.__testSupabase={' +
     'auth:{getSession:async()=>({data:{session:null},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null})},' +
-    'from:table=>{const q={select(){return q},eq(){return q},neq(){return q},in(){return q},order(){return q},limit(){return q},range(){return q},gte(){return q},lte(){return q},or(){return q},not(){return q},is(){return q},insert(){return q},update(){return q},delete(){return q},upsert(){return q},maybeSingle:async()=>({data:null,error:null}),single:async()=>({data:null,error:null}),then(ok,fail){const data=table==="cestas"?[{"id":"hortifruti","nome":"Cesta Hortifrúti da semana","descricao":"O básico da feira.","emoji":"🥬","sort_order":1,"cesta_itens":[{"product_id":"f-01","quantidade":1,"sort_order":1},{"product_id":"v-01","quantidade":1,"sort_order":2},{"product_id":"v-02","quantidade":2,"sort_order":3},{"product_id":"nao-existe","quantidade":1,"sort_order":4}]}]:table==="product_sales_rules"?[{"product_id":"f-02","sale_unit":"kg","quantity_step":0.5,"min_quantity":0.5,"max_quantity":100,"allow_value_sale":true,"value_min_kg":0.5},{"product_id":"v-01","sale_unit":"kg","quantity_step":0.5,"min_quantity":0.5,"max_quantity":100,"allow_value_sale":false,"value_min_kg":0.5},{"product_id":"p-01","sale_unit":"kg","quantity_step":0.5,"min_quantity":0.5,"max_quantity":100,"allow_value_sale":false,"value_min_kg":0.5}]:[];return Promise.resolve({data,error:null}).then(ok,fail)}};return q;},' +
+    'from:table=>{const q={select(){return q},eq(){return q},neq(){return q},in(){return q},order(){return q},limit(){return q},range(){return q},gte(){return q},lte(){return q},or(){return q},not(){return q},is(){return q},insert(){return q},update(){return q},delete(){return q},upsert(){return q},maybeSingle:async()=>({data:null,error:null}),single:async()=>({data:null,error:null}),then(ok,fail){const data=table==="cesta_itens"?[{"cesta_id":"comp1","product_id":"x","quantidade":2,"sort_order":1,"products":{"name":"Arroz Granbon 1 kg"}},{"cesta_id":"comp1","product_id":"y","quantidade":1,"sort_order":2,"products":{"name":"Feijão carioca 1 kg"}}]:table==="cestas"?[{"id":"hortifruti","nome":"Cesta Hortifrúti da semana","descricao":"O básico da feira.","emoji":"🥬","sort_order":1,"cesta_itens":[{"product_id":"f-01","quantidade":1,"sort_order":1},{"product_id":"v-01","quantidade":1,"sort_order":2},{"product_id":"v-02","quantidade":2,"sort_order":3},{"product_id":"nao-existe","quantidade":1,"sort_order":4}]}]:table==="product_sales_rules"?[{"product_id":"f-02","sale_unit":"kg","quantity_step":0.5,"min_quantity":0.5,"max_quantity":100,"allow_value_sale":true,"value_min_kg":0.5},{"product_id":"v-01","sale_unit":"kg","quantity_step":0.5,"min_quantity":0.5,"max_quantity":100,"allow_value_sale":false,"value_min_kg":0.5},{"product_id":"p-01","sale_unit":"kg","quantity_step":0.5,"min_quantity":0.5,"max_quantity":100,"allow_value_sale":false,"value_min_kg":0.5}]:[];return Promise.resolve({data,error:null}).then(ok,fail)}};return q;},' +
     'rpc:async()=>({data:false,error:null}),functions:{invoke:async()=>({data:{},error:null})},' +
     'storage:{from:()=>({upload:async()=>({data:{},error:null}),remove:async()=>({data:[],error:null}),getPublicUrl:()=>({data:{publicUrl:""}})})},' +
     'channel:()=>({on(){return this},subscribe(){return this}}),removeChannel:async()=>({})' +
@@ -54,7 +55,8 @@ const rules = [];
 
   const browser = await chromium.launch({ headless:true });
   try {
-    const open = async (url) => {
+    const open = async (url, extra=[]) => {
+      const list = products.concat(extra);
       const page = await browser.newPage({ viewport:{width:390,height:844}, deviceScaleFactor:1 });
       const errors = [];
       await page.addInitScript(() => { try { localStorage.setItem('feira_cookie_consent_v1','accepted'); } catch (_) {} });
@@ -62,10 +64,10 @@ const rules = [];
       page.on('console', m => { if(m.type()==='error') errors.push('console.error: '+m.text()); });
       await page.route('**/*', route => route.fulfill({status:200,body:''}));
       await page.route(u => u.hostname==='juhwdevvwstmyxyyagzh.supabase.co' && u.pathname==='/rest/v1/products',
-        route => route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(products)}));
+        route => route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(list)}));
       await page.route(u => u.hostname==='127.0.0.1' && u.pathname==='/loja.html', route => route.fulfill({status:200,contentType:'text/html',body:html}));
       await page.goto(url,{waitUntil:'domcontentloaded'});
-      await page.waitForFunction(() => n => document.querySelectorAll('#homeProductSections .product').length===n, products.length, {timeout:15000});
+      await page.waitForFunction(() => n => document.querySelectorAll('#homeProductSections .product').length===n, list.length, {timeout:15000});
       return {page,errors};
     };
     // sem a flag: loja de sempre
@@ -176,7 +178,7 @@ const rules = [];
       assert.equal(await tp.locator('#bancaTip').isVisible(), false, '✕ fecha o balão');
       assert.deepEqual(te, [], te.join('\n')); await tp.close(); }
     // marcas: um cartão com 3 opções, troca a marca e põe a escolhida na cesta
-    { const {page:mp,errors:me} = await open('http://127.0.0.1/loja.html?banca=1');
+    { const {page:mp,errors:me} = await open('http://127.0.0.1/loja.html?banca=1', [cestaProduct]);
       await mp.waitForSelector('#bancaHome .banca-crate');
       await mp.locator('#bancaHome .banca-tabs button', {hasText:'Mercearia'}).click();
       assert.equal(await mp.locator('#bancaPanel .banca-crate').count(), 2, 'café vira 1 cartão + sal');
@@ -199,6 +201,14 @@ const rules = [];
       const cartC = await mp.evaluate(() => JSON.parse(localStorage.getItem('feiraja_cart_v1')));
       assert.ok(cartC['f-01']>0 && cartC['v-01']>0 && cartC['v-02']>=2, 'cesta inteira no balcão: '+JSON.stringify(cartC));
       await mp.screenshot({path:'/tmp/banca-cestas.png'});
+      // toda cesta mostra a lista de itens e o "Como você quer?" (mesmo padrão dos kits)
+      await mp.locator('#bancaPanel [data-banca-info="m-5"]').first().click();
+      await mp.waitForSelector('#bancaInfo:not([hidden])');
+      const infoTxt = await mp.locator('#bancaInfo').textContent();
+      assert.match(infoTxt, /2 × Arroz Granbon 1 kg/, 'lista de itens da cesta');
+      assert.match(infoTxt, /Feijão carioca/, 'lista completa');
+      assert.ok(await mp.locator('#bancaInfo .banca-pref').count() > 0, 'cesta tem Como você quer');
+      await mp.screenshot({path:'/tmp/banca-cesta-info.png'});
       assert.deepEqual(me, [], me.join('\n')); await mp.close(); }
     console.log('modo-feira ok');
   } finally { await browser.close(); }
