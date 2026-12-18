@@ -82,7 +82,8 @@
    if(t.items.length)F.openNote();
    decorateNote();
   };
-  dockMQ.addEventListener?.('change',refreshDock);
+  // saiu do tamanho de computador: a nota que estava fixa ao lado fecha, pra não cobrir a feira
+  dockMQ.addEventListener?.('change',()=>{if(!dockMQ.matches){const n=$('#bancaNote');if(n)n.hidden=true;document.body.classList.remove('fo-dock','fo-empty');}refreshDock();});
 
   /* ---------- detalhe: zoom, o que vem na cesta, peso, combina com ---------- */
   const RULES=[
