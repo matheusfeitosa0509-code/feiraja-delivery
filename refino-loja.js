@@ -55,6 +55,9 @@
    let raf=0;grid.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(paint);},{passive:true});
    // toque no cartão de lado traz ele pro centro antes de pôr na cesta
    grid.addEventListener('click',e=>{const c=e.target.closest('.banca-crate');if(!c)return;const r=grid.getBoundingClientRect(),b=c.getBoundingClientRect();if(Math.abs(b.left+b.width/2-(r.left+r.width/2))>b.width*.35&&!e.target.closest('.banca-badge,.banca-info')){e.preventDefault();e.stopImmediatePropagation();c.scrollIntoView({behavior:reduce?'auto':'smooth',inline:'center',block:'nearest'});}},true);
+   // deslizar as cestas não troca de setor; só troca quando já está na primeira ou na última cesta
+   let sl=0,sx=0;grid.addEventListener('touchstart',e=>{sl=grid.scrollLeft;sx=e.touches[0]?e.touches[0].clientX:0;},{passive:true});
+   grid.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(!t)return;const dx=t.clientX-sx,max=grid.scrollWidth-grid.clientWidth;const moved=Math.abs(grid.scrollLeft-sl)>4;const edge=(dx<0&&sl>=max-2)||(dx>0&&sl<=2);if(moved||!edge)e.stopPropagation();},{passive:true});
    requestAnimationFrame(paint);
   };
 
