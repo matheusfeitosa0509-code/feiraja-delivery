@@ -73,7 +73,7 @@
    const h=$('h3',box);if(h&&h.textContent!=='Sua nota')h.textContent='Sua nota';
    const sub=$('.sub',box);if(sub)sub.textContent='Confira antes de continuar';
    $$('.banca-note-lines .nl',box).forEach(nl=>{if($('.fo-th',nl))return;const id=$('[data-banca-note-plus]',nl)?.dataset.bancaNotePlus;const p=byId(id);if(!p)return;const im=document.createElement('img');im.className='fo-th';im.alt='';im.loading='lazy';im.src=F.thumb(p.image);im.onerror=()=>{im.onerror=null;im.src=p.image||'';};nl.prepend(im);});
-   if(!$('.fo-dock-empty',box)){const e=document.createElement('div');e.className='fo-dock-empty';e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2l2.2 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>Sua cesta está vazia.<br>Toque no + pra começar.';$('.banca-note-paper',box)?.insertBefore(e,$('.banca-note-lines',box));}
+   if(!$('.fo-dock-empty',box)){const e=document.createElement('div');e.className='fo-dock-empty';e.innerHTML='<img src="./imagens/onzinho.jpg" alt="Onzinho, mascote da Feira On">Sua cesta está vazia.<br>Toque no + pra começar.';$('.banca-note-paper',box)?.insertBefore(e,$('.banca-note-lines',box));}
   };
   const dockMQ=matchMedia('(min-width:1024px)');
   const refreshDock=()=>{
@@ -113,7 +113,7 @@
    if(lines.length){const units=lines.reduce((t,x)=>t+(Number.isFinite(x.q)?x.q:0),0);const sec=document.createElement('div');sec.className='fo-sec fo-what';sec.innerHTML='<b>O que vem na cesta<small>'+lines.length+' produtos'+(Number.isInteger(units)?', '+units+' unidades':'')+'</small></b><div class="fo-pills">'+lines.map((x,i)=>'<span style="--i:'+i+'"><i>'+esc(String(x.q).replace('.',','))+'×</i>'+esc(x.n)+'</span>').join('')+'</div>';lines.forEach(x=>x.li.remove());if(!$('li',notes))notes.remove();(body.querySelector('.banca-info-desc')||body.querySelector('.banca-info-price')).after(sec);}
    // quanto você quer: pesos tirados da regra de venda cadastrada no painel
    const rule=F.rule(id);const actions=$('.banca-info-actions',body);
-   if(rule&&rule.sale_unit==='kg'&&actions){const min=Number(rule.min_quantity)||0,step=Number(rule.quantity_step)||0;if(min>0&&step>0){const opts=[...new Set([min,min+step,min+step*2].map(v=>Math.round(v*1000)/1000))].filter(v=>v<=(Number(rule.max_quantity)||100));const cur=F.qty(id);const sec=document.createElement('div');sec.className='fo-sec';sec.innerHTML='<b>Quanto você quer?<small>peso aproximado</small></b><div class="fo-weights">'+opts.map(v=>'<button type="button" data-fo-w="'+v+'" class="'+(Math.abs(cur-v)<1e-9?'on':'')+'">'+esc(F.label(id,v))+'<small>≈ '+esc(F.money(Math.round(v*Number(p.price)*100)/100))+'</small></button>').join('')+'</div>';actions.before(sec);
+   if(rule&&rule.sale_unit==='kg'&&actions){const min=Number(rule.min_quantity)||0,step=Number(rule.quantity_step)||0;if(min>0&&step>0){const opts=[...new Set([min,min+step,min+step*2].map(v=>Math.round(v*1000)/1000))].filter(v=>v<=(Number(rule.max_quantity)||100));const cur=F.qty(id);const sec=document.createElement('div');sec.className='fo-sec';sec.innerHTML='<b>Quanto você quer?<small>peso aproximado</small></b><div class="fo-weights">'+opts.map(v=>'<button type="button" data-fo-w="'+v+'" class="'+(Math.abs(cur-v)<1e-9||(cur===0&&v===opts[0])?'on':'')+'">'+esc(F.label(id,v))+'<small>≈ '+esc(F.money(Math.round(v*Number(p.price)*100)/100))+'</small></button>').join('')+'</div>';actions.before(sec);
      sec.addEventListener('click',e=>{const b=e.target.closest('[data-fo-w]');if(!b)return;const want=Number(b.dataset.foW);let n=0;while(F.qty(id)<want-1e-9&&n++<80)F.add(id);n=0;while(F.qty(id)>want+1e-9&&n++<80)F.minus(id);F.openInfo(id);});}}
    // combina com (mesmas regras do balãozinho do robô, só produtos da loja)
    const pairs=pairsFor(p);
@@ -126,6 +126,44 @@
   const fixOrders=()=>{const msg=$('#ordersMessage');if(!msg)return;const list=$('#ordersList');const listTxt=list?list.textContent.trim():'';const signedOut=/^Entre na sua conta/.test(msg.textContent.trim())&&(!listTxt||/^Entre na sua conta/.test(listTxt));let box=$('#customerOrders .fo-orders-empty');
    if(signedOut){msg.hidden=true;if(list)list.hidden=true;if(!box){box=document.createElement('div');box.className='fo-orders-empty';box.innerHTML='<div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6"/></svg></div><p>Entre na sua conta pra acompanhar seus pedidos.</p><button type="button" data-fo-login>Entrar</button>';msg.after(box);box.querySelector('[data-fo-login]').addEventListener('click',()=>{const t=$('.mobile-nav .tab-button[data-page="Account"]')||$('[data-page="Account"]')||$('#accountButton');t?.click();});}}
    else{msg.hidden=false;if(list)list.hidden=false;box?.remove();}};
+
+
+  /* ---------- ajustes da auditoria 17/12/2026 ---------- */
+  const ICO={
+   scale:'<svg class="fo-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v3M6 7h12M6 7l-2.5 6a3.5 3.5 0 0 0 5 0L6 7zM18 7l-2.5 6a3.5 3.5 0 0 0 5 0L18 7zM12 7v10M8 20h8"/></svg>',
+   tag:'<svg class="fo-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-8 8-9-9z"/><circle cx="8" cy="8" r="1.6"/></svg>',
+   trash:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
+   star:'<svg class="fo-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/></svg>'};
+  const swapText=(root,from,to)=>{root.querySelectorAll('*').forEach(el=>{if(el.children.length)return;if(el.textContent.includes(from))el.textContent=el.textContent.split(from).join(to);});};
+  const polish=()=>{
+   // metáfora única: cesta (sem balcão/caixote nos textos visíveis)
+   $$('.banca-info-add,.bc-add').forEach(b=>{if(/balcão/.test(b.textContent))b.textContent=b.textContent.replace('Pôr tudo no balcão','Pôr tudo na cesta').replace('Pôr no balcão','Pôr na cesta');});
+   $$('.store-notice,#storeNotice,.toast,[role="status"]').forEach(el=>{if(/caixote|no balcão/.test(el.textContent)&&!el.children.length)el.textContent=el.textContent.replace('Toque num caixote pra pegar','Toque no + pra começar').replace('no balcão!','na cesta!');});
+   // emojis viram ícones de linha
+   $$('#bancaInfo .banca-info-notes li').forEach(li=>{if(li.dataset.foIco)return;const t=li.textContent.trim();
+    if(t.startsWith('⚖')){li.dataset.foIco='1';li.innerHTML=ICO.scale+'<span>'+esc(t.replace(/^⚖️?\s*/,''))+'</span>';}
+    else if(t.startsWith('🏷')){li.dataset.foIco='1';li.innerHTML=ICO.tag+'<span>'+esc(t.replace(/^🏷️?\s*/,'').replace(/(R\$ [\d.,]+) a partir de ([\d.,]+) (kg|un)\b/,'$1/$3 a partir de $2 $3'))+'</span>';}});
+   $$('#bancaNote .nl-c .rm').forEach(b=>{if(!b.dataset.foIco){b.dataset.foIco='1';b.innerHTML=ICO.trash;}});
+   $$('#bancaPanel .banca-vars-pills button').forEach(b=>{if(b.textContent.includes('⭐')&&!b.dataset.foIco){b.dataset.foIco='1';b.innerHTML=b.innerHTML.replace('⭐',ICO.star);}});
+   const tipMsg=$('#bancaTip .tip-msg b');if(tipMsg&&tipMsg.textContent.includes('⭐'))tipMsg.textContent=tipMsg.textContent.replace(/\s*⭐\s*/,'');
+   // Onzinho no Assistente
+   const head=$('#assistantSheet .assistant-heading');
+   if(head&&!$('.fo-onzinho',head)){const im=document.createElement('img');im.className='fo-onzinho';im.src='./imagens/onzinho.jpg';im.alt='Onzinho, mascote da Feira On';head.prepend(im);}
+   // rodapé institucional (só fatos já publicados na loja)
+   const home=$('#bancaHome');
+   if(home&&!$('.fo-footer',home)){const f=document.createElement('footer');f.className='fo-footer';
+    f.innerHTML='<b>Feira On Delivery · Manaus, AM</b><br>Retirada: Av. Lourenço da Silva Braga, 700 · Segunda a sábado, 6h às 13h<br>Pedido mínimo de R$ 30,00 em produtos<br><a href="#termos" data-legal-page="termos">Termos de uso</a> · <a href="#privacidade" data-legal-page="privacidade">Política de privacidade</a>';
+    home.appendChild(f);}
+  };
+  // skeleton até os primeiros cartões chegarem
+  const panel0=$('#bancaPanel');
+  if(panel0&&!$('.banca-crate',panel0)){const sk=document.createElement('div');sk.className='fo-skel';sk.setAttribute('aria-hidden','true');sk.innerHTML='<i></i>'.repeat(6);panel0.appendChild(sk);
+   const kill=()=>{if($('.banca-crate',panel0)){sk.remove();return true;}return false;};
+   const so=new MutationObserver(()=>{if(kill())so.disconnect();});so.observe(panel0,{childList:true,subtree:true});setTimeout(()=>{sk.remove();so.disconnect();},20000);}
+  let polishBusy=false;
+  const runPolish=()=>{if(polishBusy)return;polishBusy=true;try{polish();}catch{}polishBusy=false;};
+  new MutationObserver(runPolish).observe(document.body,{childList:true,subtree:true});
+  runPolish();
 
   /* ---------- observadores ---------- */
   let lastCount=-1;
