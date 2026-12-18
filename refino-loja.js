@@ -1,8 +1,7 @@
-/* Refino de fluidez da Feira On (prévia). Só é carregado por previa.html.
-   Usa a ponte window.__feiraPrevia que o gerar-previa.mjs põe na loja.
+/* Refino de fluidez da Feira On. Carregado pela loja.html (e pela previa.html, gerada dela).
+   Usa a ponte window.__feiraPrevia que a loja cria no modo feira.
    Não mexe em preço, login, entrega nem pagamento. */
 (()=>{
- if(!window.__FEIRA_PREVIA)return;
  const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -10,12 +9,14 @@
  const norm=s=>String(s||'').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const short=n=>String(n||'').replace(/\s*\([^)]*\)\s*$/,'');
 
+ if(window.__FEIRA_PREVIA){
  const tag=document.createElement('div');tag.className='previa-ribbon';tag.textContent='PRÉVIA';document.body.appendChild(tag);
  // A prévia usa o mesmo banco e o mesmo Pix da loja: o pedido final não sai daqui.
  const block=e=>{const b=e.target.closest&&e.target.closest('#submitOrder');if(!b)return;e.preventDefault();e.stopImmediatePropagation();alert('Prévia: o pedido não é enviado daqui. Use a loja oficial para comprar.');};
  document.addEventListener('click',block,true);
  document.addEventListener('submit',e=>{if(e.target&&e.target.querySelector&&e.target.querySelector('#submitOrder')){e.preventDefault();e.stopImmediatePropagation();}},true);
 
+ }
  const ready=fn=>{if(window.__feiraPrevia)fn();else document.addEventListener('feira-previa-ready',fn,{once:true});};
  ready(()=>{
   const F=window.__feiraPrevia;
@@ -24,9 +25,12 @@
 
   /* ---------- abas com foto ---------- */
   const TAB_CAT={Cestas:null,Frutas:'Frutas',Verduras:'Verduras e legumes',Pescados:'Pescados e frutos do mar',Farinhas:'Farinhas e derivados',Polpas:'Polpas e Congelados',Temperos:'Temperos e ervas','Laticínios':'Ovos e laticínios',Mercearia:'Mercearia',Bebidas:'Bebidas',Frios:'Frios e Proteína',Limpeza:'Limpeza e Higiene'};
+  // foto da aba: a miniatura do primeiro produto do setor; se não carregar, a foto original; se nada carregar, fica o desenho de hoje
   const tabPhoto={};
-  const photoFor=label=>{if(label in tabPhoto)return tabPhoto[label];const list=F.products().filter(p=>p.image&&(label==='Cestas'?isCesta(p):String(p.category||'').trim()===TAB_CAT[label]));return tabPhoto[label]=list[0]?F.thumb(list[0].image):'';};
-  const decorateTabs=()=>{$$('#bancaHome .banca-tabs button').forEach(b=>{const bi=$('.bi',b);if(!bi||bi.classList.contains('fo-photo'))return;const label=b.textContent.replace(bi.textContent,'').trim();const src=photoFor(label);if(src){bi.classList.add('fo-photo');bi.style.backgroundImage='url("'+src.replace(/"/g,'%22')+'")';}});};
+  const loadOk=src=>new Promise(r=>{if(!src)return r(false);const im=new Image();im.onload=()=>r(im.naturalWidth>0);im.onerror=()=>r(false);im.src=src;});
+  const photoFor=label=>{if(label in tabPhoto)return tabPhoto[label];const list=F.products().filter(p=>p.image&&(label==='Cestas'?isCesta(p):String(p.category||'').trim()===TAB_CAT[label])).slice(0,3);
+   return tabPhoto[label]=(async()=>{for(const p of list){for(const src of [F.thumb(p.image),p.image]){if(await loadOk(src))return src;}}return '';})();};
+  const decorateTabs=()=>{$$('#bancaHome .banca-tabs button').forEach(b=>{const bi=$('.bi',b);if(!bi||bi.classList.contains('fo-photo')||bi.dataset.foTry)return;bi.dataset.foTry='1';const label=b.textContent.replace(bi.textContent,'').trim();if(!(label in TAB_CAT))return;photoFor(label).then(src=>{if(!src||!bi.isConnected)return;bi.classList.add('fo-photo');bi.style.backgroundImage='url("'+src.replace(/"/g,'%22')+'")';});});};
 
   /* ---------- cartões: contador no lugar, entrada suave, relevo ---------- */
   let lastGrid=null;
