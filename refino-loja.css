@@ -189,6 +189,69 @@ body.banca-home.fo-dock:not(.banca-on-home) #bancaNote{display:none!important}
  body.banca-home .fo-flow .banca-crate{transform:none!important;opacity:1!important}
 }
 
+/* ---------- ajustes da auditoria 17/12/2026 (só visual) ---------- */
+/* selo da barra de baixo: dentro da barra, sem cobrir preço de cartão */
+body.banca-home #bancaBasket{padding-top:20px!important}
+body.banca-home #bancaBasket:before{content:"Cesta";top:3px;left:14px;transform:none;font-size:10px;padding:1px 8px;box-shadow:none;background:rgba(255,255,255,.55)}
+/* preço com unidade na mesma linha, sem encostar no + */
+body.banca-home .banca-row{gap:8px!important}
+body.banca-home .banca-price{flex:1;min-width:0;white-space:nowrap}
+body.banca-home .banca-price small{white-space:nowrap;color:#46604c!important}
+body.banca-home .banca-price-off s{display:block;color:#6b7263!important;font-size:11px}
+body.banca-home .banca-plus{width:44px!important;height:44px!important;flex:none}
+body.banca-home .banca-info{width:40px!important;height:40px!important}
+body.banca-home .banca-badge button{width:36px!important;height:36px!important}
+body.banca-home .fo-pair button{width:36px;height:36px}
+body.banca-home .banca-note-lines .nl-c button{width:38px!important;height:38px!important}
+body.banca-home .banca-note-lines .nl-c .rm svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+/* paleta verde/creme: desconto, botões e avisos sem amarelo/laranja */
+body.banca-home .banca-pct{background:linear-gradient(180deg,#2fb53a,#178a22)!important;color:#fff!important;box-shadow:0 4px 8px -3px rgba(23,138,34,.65)!important}
+body.banca-home .banca-note-btn,body.banca-home .banca-info-add,body.banca-home .banca-note-actions .go,body.banca-home .fo-orders-empty button{background:linear-gradient(180deg,#35b93f 0%,#1d9e2c 55%,#14801f 100%)!important;color:#fff!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 10px 18px -8px rgba(23,138,34,.7)!important;text-shadow:0 1px 1px rgba(0,0,0,.2)}
+body.banca-home .banca-note-btn:disabled,body.banca-home .banca-note-actions .go:disabled{background:#e7dfc8!important;color:#55624e!important;text-shadow:none}
+body.banca-home .banca-note-min{color:var(--fo-deep)!important;background:var(--fo-mint);border-radius:999px;padding:5px 10px;font-weight:800}
+body.banca-home .banca-note-msg{background:var(--fo-mint)!important;color:var(--fo-deep)!important}
+body.banca-home .banca-sign-t{text-shadow:0 1px 0 #fff}
+body.banca-home .fo-flow-word{-webkit-text-stroke-color:rgba(15,106,20,.08)}
+/* detalhe: fechar sem cobrir a dica de zoom; notas com ícone alinhado */
+body.banca-home .fo-zoom-hint{max-width:calc(100% - 20px);white-space:nowrap}
+body.banca-home .banca-info-notes li{display:flex;gap:7px;align-items:flex-start}
+body.banca-home .banca-info-notes .fo-ico{flex:none;width:17px;height:17px;margin-top:1px;stroke:var(--fo-deep);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body.banca-home .banca-info-qty button{width:40px;height:40px}
+/* sugestão flutuante menor, sem cobrir a grade inteira */
+body.banca-home #bancaTip{left:12px;right:auto;width:min(86vw,340px)}
+/* assistente no creme da marca, com o Onzinho */
+body.banca-home #assistantSheet .assistant-panel{background:var(--fo-cream)!important}
+body.banca-home .assistant-heading{display:flex;gap:12px;align-items:center;text-align:left}
+body.banca-home .fo-onzinho{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px #fff,0 8px 16px -8px rgba(14,58,34,.5)}
+body.banca-home .assistant-examples{flex-wrap:wrap!important;overflow:visible!important}
+body.banca-home #assistantSend{background:linear-gradient(180deg,#35b93f,#14801f)!important;color:#fff!important}
+body.banca-home .fo-dock-empty img{width:92px;height:92px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fff,0 10px 18px -10px rgba(14,58,34,.5)}
+/* skeleton enquanto o catálogo carrega */
+body.banca-home .fo-skel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;max-width:560px;margin:6px auto 0}
+body.banca-home .fo-skel i{display:block;border-radius:20px;background:linear-gradient(100deg,#efe8d4 40%,#fbf6e8 50%,#efe8d4 60%);background-size:200% 100%;aspect-ratio:.72;animation:foSkel 1.3s linear infinite}
+@keyframes foSkel{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){body.banca-home .fo-skel i{animation:none}}
+/* rodapé institucional compacto */
+body.banca-home .fo-footer{max-width:560px;margin:26px auto 0;padding:18px 14px 8px;border-top:1.5px dashed var(--fo-line);text-align:center;color:#46604c;font-size:12.5px;line-height:1.75}
+body.banca-home .fo-footer b{color:var(--fo-ink);font-size:13.5px}
+body.banca-home .fo-footer a{color:var(--fo-deep);font-weight:800}
+body.banca-home .banca-panel{padding-bottom:190px!important}
+@media (min-width:1024px){body.banca-home .banca-panel{padding-bottom:170px!important}body.banca-home .fo-skel{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none}}
+body.banca-home .banca-plus{width:38px!important;height:38px!important;position:relative}
+body.banca-home .banca-plus:after{content:"";position:absolute;inset:-3px;border-radius:50%}
+body.banca-home .banca-info{width:36px!important;height:36px!important}
+body.banca-home .banca-info:after{content:"";position:absolute;inset:-4px;border-radius:50%}
+body.banca-home .banca-price{font-size:13px!important}
+body.banca-home .banca-price small{font-size:10.5px}
+body.banca-home .banca-note-lines .nl-c .rm{background:var(--fo-mint)!important;color:var(--fo-deep)!important}
+body.banca-home .banca-plus{width:34px!important;height:34px!important}
+body.banca-home .banca-plus:after{inset:-5px}
+body.banca-home .banca-row{gap:4px!important;padding:0 1px!important}
+body.banca-home .banca-price{font-size:12.5px!important;letter-spacing:-.4px}
+body.banca-home .banca-panel{padding-bottom:24px!important}
+body.banca-home .fo-footer{padding-bottom:200px}
+@media (min-width:1024px){body.banca-home .fo-footer{padding-bottom:120px}}
+
 /* ---------- ícones de traço (no lugar dos emojis) ---------- */
 .fo-ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 body.banca-home .banca-tabs .bi.fo-line{font-size:0;color:var(--fo-deep)}
