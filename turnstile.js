@@ -20,6 +20,8 @@
   const container=document.getElementById(config.containerId),button=document.getElementById(config.buttonId),message=document.getElementById(config.messageId),retryButton=document.getElementById(config.retryButtonId);
   let widgetId=null,token='',required=true,initializing=false,failed=false,api=null;const tokenWaiters=new Set();
   function settleTokenWaiters(error,value){for(const waiter of [...tokenWaiters]){tokenWaiters.delete(waiter);clearTimeout(waiter.timer);error?waiter.reject(error):waiter.resolve(value);}}
+  let slowTimer=null;
+  function watchSlow(){clearTimeout(slowTimer);slowTimer=setTimeout(()=>{if(required&&!token&&!failed){retryButton.hidden=false;setMessage('Se a caixinha não apareceu, toque em Tentar de novo.');}},12000);}
   function updateButton(){button.disabled=required&&!token&&(config.strict===true||!failed);}
   function setMessage(value){message.textContent=value;}
   function setFailure(message){
@@ -47,6 +49,7 @@
      'expired-callback':function(){if(config.strict===true){setFailure('A verificação expirou. Toque em “Tentar de novo” para continuar.');return;}token='';setMessage('A verificação expirou. Faça-a novamente.');retryButton.hidden=false;updateButton();},
      'error-callback':function(){setFailure();}
     });
+    watchSlow();
    }catch(error){setFailure();}
    finally{initializing=false;}
   }
@@ -63,7 +66,7 @@
    if(!required||initializing)return;
    failed=false;token='';retryButton.hidden=true;setMessage('Tentando carregar a verificação…');
    if(api&&widgetId!==null){
-    try{api.reset(widgetId);updateButton();return;}
+    try{api.reset(widgetId);updateButton();watchSlow();return;}
     catch(error){try{api.remove(widgetId);}catch(removeError){}widgetId=null;api=null;}
    }
    scriptPromise=null;widgetId=null;api=null;
