@@ -31,7 +31,20 @@ swap("document.getElementById('cookieAccept').addEventListener('click',()=>{try{
 // 3) Sem service worker na prévia (não mexe no cache da loja oficial).
 swap("if ('serviceWorker' in navigator) {", "if (!window.__FEIRA_PREVIA && 'serviceWorker' in navigator) {", 'sw');
 
-// 4) Refino visual e de fluidez, em arquivos separados, por último.
+// 4) Ponte só de leitura e de quantidade pro refino (sem mudar regra de preço, login ou pagamento).
+swap("try{setupBanca();}catch(error){console.error('Loja modo feira indisponível:',error);document.body.classList.remove('banca-home');}",
+  "try{setupBanca();}catch(error){console.error('Loja modo feira indisponível:',error);document.body.classList.remove('banca-home');}\n"+
+  "if(window.__FEIRA_PREVIA){const __find=id=>products.find(x=>String(x.id)===String(id));window.__feiraPrevia={"+
+  "products:()=>products.filter(p=>p&&p.available!==false),qty:id=>Number(cart[id]||0),rule:id=>salesRuleFor(__find(id)),"+
+  "unit:id=>{const p=__find(id);return p?bancaUnit(p):'un';},label:(id,q)=>{const p=__find(id);return p?bancaQtyLabel(p,q):'';},"+
+  "money:v=>money(v),thumb:v=>productThumbUrl(v||''),comp:key=>bancaComp[key]||null,"+
+  "add:id=>{increaseCart(id);try{bancaRenderCrate(id);bancaRenderBasket();}catch{}},"+
+  "minus:id=>{change(id,-1);try{bancaRenderCrate(id);bancaRenderBasket();}catch{}},"+
+  "totals:()=>{const t=totals();return{sub:t.sub,items:t.items.filter(x=>x.p).map(x=>({id:x.p.id,name:x.p.name,image:x.p.image,q:x.q,line:x.lineTotalCents}))};},"+
+  "openNote:()=>bancaOpenNote(),openInfo:id=>bancaOpenInfo(id)};document.dispatchEvent(new Event('feira-previa-ready'));}",
+  'ponte');
+
+// 5) Refino visual e de fluidez, em arquivos separados, por último.
 {
   const at = html.lastIndexOf('</body>');
   if (at < 0) throw new Error('Trecho não encontrado: body');
