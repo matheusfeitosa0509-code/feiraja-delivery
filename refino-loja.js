@@ -55,6 +55,9 @@
    let raf=0;grid.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(paint);},{passive:true});
    // toque no cartão de lado traz ele pro centro antes de pôr na cesta
    grid.addEventListener('click',e=>{const c=e.target.closest('.banca-crate');if(!c)return;const r=grid.getBoundingClientRect(),b=c.getBoundingClientRect();if(Math.abs(b.left+b.width/2-(r.left+r.width/2))>b.width*.35&&!e.target.closest('.banca-badge,.banca-info')){e.preventDefault();e.stopImmediatePropagation();c.scrollIntoView({behavior:reduce?'auto':'smooth',inline:'center',block:'nearest'});}},true);
+   // deslizar as cestas não troca de setor; só troca quando já está na primeira ou na última cesta
+   let sl=0,sx=0;grid.addEventListener('touchstart',e=>{sl=grid.scrollLeft;sx=e.touches[0]?e.touches[0].clientX:0;},{passive:true});
+   grid.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(!t)return;const dx=t.clientX-sx,max=grid.scrollWidth-grid.clientWidth;const moved=Math.abs(grid.scrollLeft-sl)>4;const edge=(dx<0&&sl>=max-2)||(dx>0&&sl<=2);if(moved||!edge)e.stopPropagation();},{passive:true});
    requestAnimationFrame(paint);
   };
 
@@ -131,6 +134,9 @@
   let lastCount=-1;
   const onBasket=()=>{const t=F.totals();const n=t.items.length;const btn=$('#bancaBasket [data-banca-note]');if(btn&&lastCount===0&&n>0&&!reduce){btn.classList.remove('fo-ready');void btn.offsetWidth;btn.classList.add('fo-ready');}lastCount=n;refreshDock();};
   const panel=$('#bancaPanel'),tabs=$('#bancaHome .banca-tabs');
+  // o total do balcão pulsa quando muda, pra confirmar que o produto entrou ou saiu
+  const tot=document.querySelector('#bancaBasket [data-banca-total]');
+  if(tot){let last=tot.textContent;new MutationObserver(()=>{if(tot.textContent!==last){last=tot.textContent;bump(tot.closest('.banca-sum')||tot);}}).observe(tot,{childList:true,characterData:true,subtree:true});}
   if(panel)new MutationObserver(muts=>{decorateCrates();muts.forEach(m=>{const b=m.target.nodeType===3?m.target.parentElement:m.target;if(b&&b.matches&&b.matches('.banca-badge b'))bump(b.parentElement);});}).observe(panel,{childList:true,subtree:true,characterData:true});
   if(tabs)new MutationObserver(decorateTabs).observe(tabs,{childList:true});
   const total=$('#bancaBasket [data-banca-total]');if(total)new MutationObserver(onBasket).observe(total,{childList:true,characterData:true,subtree:true});

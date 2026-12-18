@@ -45,8 +45,9 @@ body.banca-home .banca-take img{border-radius:15px!important;background:#fff!imp
 body.banca-home .banca-crate:hover .banca-take{box-shadow:0 0 0 1px var(--fo-line),var(--fo-shadow-up)!important}
 body.banca-home .banca-crate:hover .banca-take img{transform:scale(1.04)}
 body.banca-home .banca-take:active{transform:scale(.97)!important}
-body.banca-home .banca-tag{-webkit-line-clamp:1!important;min-height:0!important;white-space:nowrap!important;display:block!important;overflow:hidden;text-overflow:ellipsis;font-size:12.5px!important;font-weight:800!important;color:var(--fo-ink);padding:2px 3px 0!important}
-body.banca-home .banca-row{padding:0 3px!important;align-items:flex-end!important}
+body.banca-home .banca-tag{-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;display:-webkit-box!important;white-space:normal!important;min-height:2.5em!important;line-height:1.25!important;overflow:hidden;font-size:12.5px!important;font-weight:800!important;color:var(--fo-ink);padding:2px 3px 0!important}
+body.banca-home .banca-row{padding:0 3px!important;align-items:flex-end!important;margin-top:auto!important;min-height:38px}
+body.banca-home .banca-crate>.banca-take{flex:1 1 auto}
 body.banca-home .banca-price{font-size:13.5px!important;font-weight:900!important;color:var(--fo-deep)!important;letter-spacing:-.2px}
 body.banca-home .banca-price small{color:var(--fo-muted)!important;font-weight:700!important}
 body.banca-home .banca-price-off s{color:#8a8f80!important}
@@ -66,6 +67,7 @@ body.banca-home .banca-badge button:active{transform:scale(.88)}
 @supports (top:1cqw){body.banca-home .banca-crate{container-type:inline-size}body.banca-home .banca-badge{bottom:auto!important;top:calc(100cqw - 46px)!important}}
 body.banca-home .banca-badge.fo-bump{animation:foBump .32s ease}
 @keyframes foBump{40%{transform:scale(1.12)}}
+body.banca-home .banca-sum.fo-bump{animation:foBump .35s ease}
 body.banca-home .banca-crate.has-vars .banca-take{border-radius:20px 20px 0 0!important}
 body.banca-home .banca-vars{background:var(--fo-paper)!important;border:1.5px solid #fff!important;box-shadow:0 0 0 1px var(--fo-line),0 10px 18px -12px rgba(14,58,34,.35)!important;border-radius:0 0 18px 18px!important}
 
