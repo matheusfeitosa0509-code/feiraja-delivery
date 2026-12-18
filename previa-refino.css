@@ -1,0 +1,2 @@
+/* Refino visual da Feira On (prévia). Só é carregado por previa.html. */
+.previa-ribbon{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 4px);transform:translateX(-50%);z-index:2147483001;background:#0E3A22;color:#fff;font:800 11px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.06em;padding:5px 10px;border-radius:999px;pointer-events:none;opacity:.85}
