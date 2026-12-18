@@ -156,7 +156,7 @@ context.change('watermelon',-1);
 assert.equal(context.cartValueCents.watermelon,2000);
 context.change('watermelon',-1);
 assert.equal(context.cart.watermelon,undefined,'value-mode decrement below minimum removes immediately');
-assert.equal(ui.cartUndoMessage.textContent,'Melancia removido');assert.equal(ui.cartUndoAction.hidden,false);
+assert.equal(ui.cartUndoMessage.textContent,'Item removido da cesta');assert.equal(ui.cartUndoAction.hidden,false);
 assert.ok(timeoutCalls.includes(5000),'undo notice lasts five seconds');assert.match(ui.cartUndoToast.style.bottom,/72px/,'toast sits above visible cart bar');
 context.undoCartAction();assert.equal(context.cartValueCents.watermelon,2000,'undo restores the exact value amount');assert.equal(context.cartModes.watermelon,'value');assert.equal(context.cart.watermelon,1.053);
 const zucchini={id:'zucchini',name:'Abobrinha (kg)',price:3.99};
