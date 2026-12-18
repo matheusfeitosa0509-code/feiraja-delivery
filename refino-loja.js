@@ -30,7 +30,7 @@
   const loadOk=src=>new Promise(r=>{if(!src)return r(false);const im=new Image();im.onload=()=>r(im.naturalWidth>0);im.onerror=()=>r(false);im.src=src;});
   const photoFor=label=>{if(label in tabPhoto)return tabPhoto[label];const list=F.products().filter(p=>p.image&&(label==='Cestas'?isCesta(p):String(p.category||'').trim()===TAB_CAT[label])).slice(0,3);
    return tabPhoto[label]=(async()=>{for(const p of list){for(const src of [F.thumb(p.image),p.image]){if(await loadOk(src))return src;}}return '';})();};
-  const decorateTabs=()=>{$$('#bancaHome .banca-tabs button').forEach(b=>{const bi=$('.bi',b);if(!bi||bi.classList.contains('fo-photo')||bi.dataset.foTry)return;bi.dataset.foTry='1';const label=b.textContent.replace(bi.textContent,'').trim();if(!(label in TAB_CAT))return;photoFor(label).then(src=>{if(!src||!bi.isConnected)return;bi.classList.add('fo-photo');bi.style.backgroundImage='url("'+src.replace(/"/g,'%22')+'")';});});};
+  const decorateTabs=()=>{$$('#bancaHome .banca-tabs button').forEach(b=>{const bi=$('.bi',b);if(!bi||bi.classList.contains('fo-photo')||bi.dataset.foTry)return;bi.dataset.foTry='1';const label=b.textContent.replace(bi.textContent,'').trim();if(ICON[label]){bi.innerHTML=svg(label);bi.classList.add('fo-line');}if(!(label in TAB_CAT))return;photoFor(label).then(src=>{if(!src||!bi.isConnected)return;bi.classList.add('fo-photo');bi.style.backgroundImage='url("'+src.replace(/"/g,'%22')+'")';});});};
 
   /* ---------- cartões: contador no lugar, entrada suave, relevo ---------- */
   let lastGrid=null;
@@ -42,6 +42,7 @@
     if(grid&&grid!==lastGrid&&!reduce){c.style.setProperty('--i',i);c.classList.add('fo-in');}
    });
    if(grid&&grid!==lastGrid){lastGrid=grid;setupFlow(grid);}
+   capCrates();decorateSearch();
   };
 
   /* ---------- vitrine das cestas em carrossel 3D ---------- */
@@ -55,6 +56,9 @@
    let raf=0;grid.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(paint);},{passive:true});
    // toque no cartão de lado traz ele pro centro antes de pôr na cesta
    grid.addEventListener('click',e=>{const c=e.target.closest('.banca-crate');if(!c)return;const r=grid.getBoundingClientRect(),b=c.getBoundingClientRect();if(Math.abs(b.left+b.width/2-(r.left+r.width/2))>b.width*.35&&!e.target.closest('.banca-badge,.banca-info')){e.preventDefault();e.stopImmediatePropagation();c.scrollIntoView({behavior:reduce?'auto':'smooth',inline:'center',block:'nearest'});}},true);
+   // deslizar as cestas não troca de setor; só troca quando já está na primeira ou na última cesta
+   let sl=0,sx=0;grid.addEventListener('touchstart',e=>{sl=grid.scrollLeft;sx=e.touches[0]?e.touches[0].clientX:0;},{passive:true});
+   grid.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(!t)return;const dx=t.clientX-sx,max=grid.scrollWidth-grid.clientWidth;const moved=Math.abs(grid.scrollLeft-sl)>4;const edge=(dx<0&&sl>=max-2)||(dx>0&&sl<=2);if(moved||!edge)e.stopPropagation();},{passive:true});
    requestAnimationFrame(paint);
   };
 
@@ -69,7 +73,7 @@
 
   /* ---------- nota: fotos, título e nota fixa no computador ---------- */
   const decorateNote=()=>{
-   const box=$('#bancaNote');if(!box)return;
+   const box=$('#bancaNote');if(!box)return;setTimeout(mascotSpots,0);
    const h=$('h3',box);if(h&&h.textContent!=='Sua nota')h.textContent='Sua nota';
    const sub=$('.sub',box);if(sub)sub.textContent='Confira antes de continuar';
    $$('.banca-note-lines .nl',box).forEach(nl=>{if($('.fo-th',nl))return;const id=$('[data-banca-note-plus]',nl)?.dataset.bancaNotePlus;const p=byId(id);if(!p)return;const im=document.createElement('img');im.className='fo-th';im.alt='';im.loading='lazy';im.src=F.thumb(p.image);im.onerror=()=>{im.onerror=null;im.src=p.image||'';};nl.prepend(im);});
@@ -106,7 +110,7 @@
    if(img){const z=document.createElement('div');z.className='fo-zoom';img.before(z);z.appendChild(img);const hint=document.createElement('span');hint.className='fo-zoom-hint';hint.textContent='Toque pra ampliar';z.appendChild(hint);
     const at=e=>{const r=z.getBoundingClientRect();z.style.setProperty('--zx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');z.style.setProperty('--zy',((e.clientY-r.top)/r.height*100).toFixed(1)+'%');};
     z.addEventListener('click',e=>{at(e);z.classList.toggle('on');hint.textContent=z.classList.contains('on')?'Toque pra voltar':'Toque pra ampliar';});
-    z.addEventListener('pointermove',e=>{if(z.classList.contains('on'))at(e);});}
+    z.addEventListener('pointermove',e=>{if(z.classList.contains('on'))at(e);});if(isCestaImg(img)){img.classList.add('fo-cut');const c=document.createElement('span');c.className='fo-cap fo-cap-info';c.textContent='Imagem meramente ilustrativa';z.after(c);}}
    // o que vem na cesta (lista real cadastrada na cesta)
    const notes=$('.banca-info-notes',body);
    const lines=notes?$$('li',notes).map(li=>{const m=li.textContent.trim().match(/^•\s*([\d.,]+)\s*×\s*(.+)$/);return m?{li,q:Number(m[1].replace(',','.')),n:m[2]}:null;}).filter(Boolean):[];
@@ -125,7 +129,78 @@
   /* ---------- pedidos sem conta: uma frase e um botão ---------- */
   const fixOrders=()=>{const msg=$('#ordersMessage');if(!msg)return;const list=$('#ordersList');const listTxt=list?list.textContent.trim():'';const signedOut=/^Entre na sua conta/.test(msg.textContent.trim())&&(!listTxt||/^Entre na sua conta/.test(listTxt));let box=$('#customerOrders .fo-orders-empty');
    if(signedOut){msg.hidden=true;if(list)list.hidden=true;if(!box){box=document.createElement('div');box.className='fo-orders-empty';box.innerHTML='<div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6"/></svg></div><p>Entre na sua conta pra acompanhar seus pedidos.</p><button type="button" data-fo-login>Entrar</button>';msg.after(box);box.querySelector('[data-fo-login]').addEventListener('click',()=>{const t=$('.mobile-nav .tab-button[data-page="Account"]')||$('[data-page="Account"]')||$('#accountButton');t?.click();});}}
-   else{msg.hidden=false;if(list)list.hidden=false;box?.remove();}};
+   else{msg.hidden=false;if(list)list.hidden=false;box?.remove();}mascotSpots();};
+
+  /* ---------- ícones de traço no lugar dos emojis ---------- */
+  const ICON={Cestas:'<path d="M4 10h16l-1.6 9.2a1 1 0 0 1-1 .8H6.6a1 1 0 0 1-1-.8z"/><path d="M8 10l3-6M16 10l-3-6M9 14v3M12 14v3M15 14v3"/>',
+   Frutas:'<path d="M12 7.5c-4-2.2-8.2.8-7.2 5.8.8 4.2 3.8 7.6 7.2 6.1 3.4 1.5 6.4-1.9 7.2-6.1 1-5-3.2-8-7.2-5.8z"/><path d="M12 7.5c0-2 1-3.6 3.2-4.3"/>',
+   Verduras:'<path d="M5 19C5 10 11 5 19 5c0 8-5 14-14 14z"/><path d="M5 19l8-8"/>',
+   Pescados:'<path d="M3 12c2.6-3.6 6.4-5 10.4-4 2.6.7 4.6 2.2 5.6 4-1 1.8-3 3.3-5.6 4-4 1-7.8-.4-10.4-4z"/><path d="M19 12l2.5-3v6z"/><path d="M7.5 11.2h.01"/>',
+   Farinhas:'<path d="M12 21V7"/><path d="M12 8c-2-1-3-2.8-3-5 2 0 3 2 3 5zM12 8c2-1 3-2.8 3-5-2 0-3 2-3 5zM12 13c-2-.6-4-2-4-4.2 2 0 4 1.4 4 4.2zM12 13c2-.6 4-2 4-4.2-2 0-4 1.4-4 4.2zM12 18c-2-.6-4-2-4-4.2 2 0 4 1.4 4 4.2zM12 18c2-.6 4-2 4-4.2-2 0-4 1.4-4 4.2z"/>',
+   Polpas:'<path d="M6 8h12l-1.4 12a1 1 0 0 1-1 .9H8.4a1 1 0 0 1-1-.9z"/><path d="M5 8h14M13 8l2-5h3"/>',
+   Temperos:'<path d="M8 10h8v9a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/><path d="M11 6.5h.01M13 6.5h.01M12 5h.01"/>',
+   'Laticínios':'<path d="M3 14l11-8 7 3v9H3z"/><path d="M3 14h18"/><circle cx="8" cy="17" r="1"/><circle cx="15" cy="16.5" r="1.2"/>',
+   Mercearia:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+   Bebidas:'<path d="M10 2h4v4l2 3v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9l2-3z"/><path d="M8 13h8"/>',
+   Frios:'<path d="M14.5 4.5a5 5 0 0 1 3.5 8.5c-2 2-5 2.5-7 1.5l-3.2 3.2a1.8 1.8 0 1 1-2.5-2.5l3.2-3.2c-1-2-.5-5 1.5-7a5 5 0 0 1 4.5-.5z"/>',
+   Limpeza:'<path d="M8 10h7v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z"/><path d="M9 10V6h4l1 4M13 6h3M18 4v1M19.5 6.5h1M18 8v1"/>',
+   busca:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+   relogio:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+   local:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+   moto:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h5l3-6h-4M6 14l3-5h3M15 7h3"/>',
+   cesta:'<path d="M4 9h16l-1.6 9.4a1 1 0 0 1-1 .8H6.6a1 1 0 0 1-1-.8z"/><path d="M8.5 9l3-5M15.5 9l-3-5"/>',
+   x:'<path d="M7 7l10 10M17 7L7 17"/>'};
+  const svg=k=>'<svg class="fo-ico" viewBox="0 0 24 24" aria-hidden="true">'+(ICON[k]||'')+'</svg>';
+  const robo=()=>{const r=$('#assistantNavButton svg.robo');if(!r)return null;const c=r.cloneNode(true);c.classList.add('fo-robo');c.removeAttribute('id');return c;};
+
+  /* ---------- busca: ícone, botão de limpar, contagem e o que começa com o nome primeiro ---------- */
+  const sInput=$('#bancaSearch');
+  if(sInput){const lab=sInput.closest('.banca-search');const sp=lab&&$(':scope > span',lab);if(sp){sp.innerHTML=svg('busca');sp.classList.add('fo-sico');}
+   if(lab&&!$('.fo-clear',lab)){const c=document.createElement('button');c.type='button';c.className='fo-clear';c.setAttribute('aria-label','Limpar busca');c.innerHTML=svg('x');c.hidden=true;lab.appendChild(c);
+    c.addEventListener('click',e=>{e.preventDefault();sInput.value='';sInput.dispatchEvent(new Event('input',{bubbles:true}));sInput.focus();});
+    const sync=()=>{c.hidden=!sInput.value;};sInput.addEventListener('input',sync);sync();}}
+  const decorateSearch=()=>{
+   const t=$('#bancaPanel .banca-sign-t');if(!t||t.dataset.fo)return;
+   if(!/^🔎/.test(t.textContent.trim()))return;
+   const q=(sInput&&sInput.value||'').trim();const nq=norm(q);
+   const grid=$('#bancaPanel .banca-crates');const crates=grid?$$('.banca-crate',grid):[];
+   t.dataset.fo='1';t.innerHTML=svg('busca')+'Busca<small>'+(crates.length?crates.length+(crates.length===1?' produto':' produtos'):'nada')+' com “'+esc(q)+'”</small>';
+   if(grid&&nq){const starts=c=>{const n=norm($('.banca-tag',c)?.textContent||'');return n.startsWith(nq)?0:(n.split(/\s+/).some(w=>w.startsWith(nq))?1:2);};const sorted=crates.slice().sort((a,b)=>starts(a)-starts(b));if(sorted.some((c,i)=>c!==crates[i]))sorted.forEach(c=>grid.appendChild(c));}
+   const empty=$('#bancaPanel .banca-empty');if(empty&&!empty.dataset.fo){empty.dataset.fo='1';const r=robo();empty.classList.add('fo-empty-search');if(r)empty.prepend(r);
+    const req=$('#homeRequestProduct');if(req&&q){const b=document.createElement('button');b.type='button';b.className='fo-ask';b.textContent='Pedir “'+q+'” pra loja';b.addEventListener('click',()=>{const hs=$('#homeSearch');if(hs)hs.value=q;req.click();});empty.appendChild(b);}}
+  };
+
+  /* ---------- legenda "imagem ilustrativa" fora da foto das cestas ---------- */
+  const isCestaImg=im=>/\/imagens\/cestas\//.test(im.getAttribute('src')||'');
+  const capCrates=()=>{$$('#bancaPanel .banca-crate .banca-take > img').forEach(im=>{if(!isCestaImg(im)||im.classList.contains('fo-cut'))return;im.classList.add('fo-cut');const c=document.createElement('span');c.className='fo-cap';c.textContent='Imagem ilustrativa';im.after(c);});};
+
+  /* ---------- faixa de confiança: só fatos que a própria loja publica nos termos ---------- */
+  // Horário, retirada grátis, taxa antes de pagar e pedido mínimo estão nos Termos de Uso da loja.
+  // Área de entrega não está publicada: só aparece na prévia, como [PREENCHER].
+  const topBox=$('#bancaHome .banca-top');
+  if(topBox&&!$('.fo-trust',topBox)){
+   const facts=[['relogio','Seg a sáb, 6h às 13h'],['local','Retirada grátis na feira'],['moto','Taxa de entrega aparece antes de pagar'],['cesta','Pedido mínimo R$ 30']];
+   if(window.__FEIRA_PREVIA)facts.push(['local','Área de entrega: [PREENCHER]']);
+   const strip=document.createElement('div');strip.className='fo-trust';strip.setAttribute('role','list');strip.setAttribute('aria-label','Como a loja funciona');
+   strip.innerHTML=facts.map((f,i)=>'<span role="listitem" class="'+(i===0?'on':'')+'">'+svg(f[0])+esc(f[1])+'</span>').join('');
+   topBox.appendChild(strip);
+   // no celular mostra um fato por vez, trocando devagar; no computador mostra todos
+   if(!reduce){let i=0;const items=$$('span',strip);setInterval(()=>{if(document.hidden||matchMedia('(min-width:1024px)').matches)return;items[i].classList.remove('on');i=(i+1)%items.length;items[i].classList.add('on');},3800);}
+  }
+
+  /* ---------- mascote e a linha do assistente antes de entrar ---------- */
+  let askedAssistant=0;
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#assistantNavButton,[data-tip-ask]'))askedAssistant=Date.now();},true);
+  const acc=$('#accountModal');
+  const gate=()=>{if(!acc)return;const open=acc.classList.contains('open');const old=$('.fo-gate',acc);
+   if(!open){if(old)old.parentNode.removeChild(old);return;}
+   if(old||Date.now()-askedAssistant>4000||acc.classList.contains('session-logged-in'))return;
+   const h=$('#accountTitle',acc);if(!h)return;const g=document.createElement('div');g.className='fo-gate';const r=robo();if(r)g.appendChild(r);const p=document.createElement('p');p.textContent='Entre na sua conta pra falar com o assistente.';g.appendChild(p);h.before(g);};
+  if(acc)new MutationObserver(gate).observe(acc,{attributes:true,attributeFilter:['class']});
+  const mascotSpots=()=>{
+   const de=$('#bancaNote .fo-dock-empty');if(de&&!$('.fo-robo',de)){const r=robo();const old=$('svg',de);if(r&&old)old.replaceWith(r);}
+   const oe=$('#customerOrders .fo-orders-empty .ico');if(oe&&!$('.fo-robo',oe)){const r=robo();if(r){oe.textContent='';oe.appendChild(r);}}
+  };
 
 
   /* ---------- ajustes da auditoria 17/12/2026 ---------- */
@@ -169,12 +244,15 @@
   let lastCount=-1;
   const onBasket=()=>{const t=F.totals();const n=t.items.length;const btn=$('#bancaBasket [data-banca-note]');if(btn&&lastCount===0&&n>0&&!reduce){btn.classList.remove('fo-ready');void btn.offsetWidth;btn.classList.add('fo-ready');}lastCount=n;refreshDock();};
   const panel=$('#bancaPanel'),tabs=$('#bancaHome .banca-tabs');
+  // o total do balcão pulsa quando muda, pra confirmar que o produto entrou ou saiu
+  const tot=document.querySelector('#bancaBasket [data-banca-total]');
+  if(tot){let last=tot.textContent;new MutationObserver(()=>{if(tot.textContent!==last){last=tot.textContent;bump(tot.closest('.banca-sum')||tot);}}).observe(tot,{childList:true,characterData:true,subtree:true});}
   if(panel)new MutationObserver(muts=>{decorateCrates();muts.forEach(m=>{const b=m.target.nodeType===3?m.target.parentElement:m.target;if(b&&b.matches&&b.matches('.banca-badge b'))bump(b.parentElement);});}).observe(panel,{childList:true,subtree:true,characterData:true});
   if(tabs)new MutationObserver(decorateTabs).observe(tabs,{childList:true});
   const total=$('#bancaBasket [data-banca-total]');if(total)new MutationObserver(onBasket).observe(total,{childList:true,characterData:true,subtree:true});
   const lines=$('#bancaNote .banca-note-lines');if(lines)new MutationObserver(decorateNote).observe(lines,{childList:true});
   const info=$('#bancaInfo');if(info)new MutationObserver(()=>{if(!infoBusy)enhanceInfo();}).observe(info,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
   const om=$('#customerOrders');if(om)new MutationObserver(()=>{if(!om.contains(document.activeElement)||true)fixOrders();}).observe(om,{childList:true,characterData:true,subtree:true});
-  decorateTabs();decorateCrates();decorateNote();fixOrders();onBasket();
+  decorateTabs();decorateCrates();decorateNote();fixOrders();onBasket();mascotSpots();
  });
 })();
