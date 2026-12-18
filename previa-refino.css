@@ -1,0 +1,188 @@
+/* Refino visual da Feira On (prévia). Só é carregado por previa.html.
+   Mantém as cores da marca: verde da tenda, branco, creme e amarelo.
+   Tudo aqui é visual. Preço, login, entrega e pagamento seguem iguais à loja. */
+
+:root{
+ --fo-ink:#0E3A22;--fo-deep:#0f6a14;--fo-green:#047850;--fo-leaf:#1fae2a;--fo-leaf2:#5ccb47;
+ --fo-sage:#B8D5B2;--fo-sage2:#9fc49a;--fo-mint:#E3EFE0;
+ --fo-cream:#fcf6e8;--fo-paper:#fffaf1;--fo-line:#efe2c4;--fo-yellow:#FDC828;--fo-yellow2:#ffdf5c;--fo-butter:#FFF3D4;
+ --fo-muted:#5f7a5c;
+ --fo-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 2px 4px rgba(14,58,34,.06),0 12px 24px -10px rgba(14,58,34,.28);
+ --fo-shadow-up:0 1px 0 rgba(255,255,255,.9) inset,0 4px 8px rgba(14,58,34,.08),0 22px 34px -14px rgba(14,58,34,.36);
+}
+.previa-ribbon{position:fixed;left:50%;transform:translateX(-50%);top:env(safe-area-inset-top,0px);border-radius:0 0 8px 8px!important;z-index:2147483001;background:var(--fo-ink);color:#fff;font:800 9px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.1em;padding:3px 10px 4px;pointer-events:none;opacity:.8}
+
+/* ---------- fundo, tenda e marca ---------- */
+body.banca-home,body.banca-home #bancaHome,body.banca-home .banca-top{background:var(--fo-cream)!important}
+body.banca-home .banca-awning i{background:linear-gradient(180deg,#cfe6c9 0%,#b3d4ac 62%,#9fc49a 100%)!important;box-shadow:inset 0 -3px 0 rgba(15,106,20,.16),inset 0 8px 10px -6px rgba(255,255,255,.7),0 8px 14px -6px rgba(14,58,34,.28)!important;border-radius:0 0 26px 26px!important}
+body.banca-home .banca-awning i:nth-child(even){background:linear-gradient(180deg,#ffffff 0%,#fbf7ec 70%,#efe8d6 100%)!important;box-shadow:inset 0 -3px 0 rgba(14,58,34,.06),0 8px 14px -6px rgba(14,58,34,.18)!important}
+body.banca-home .banca-brand{background:linear-gradient(180deg,#fffdf7,#fff6e3)!important;border:2px solid #fff!important;box-shadow:0 0 0 2px var(--fo-sage2),0 14px 26px -10px rgba(14,58,34,.35)!important;border-radius:20px!important}
+body.banca-home .banca-name{letter-spacing:-.4px}
+body.banca-home .banca-search{background:#fff!important;border:1.5px solid #fff!important;box-shadow:0 0 0 1.5px var(--fo-line),0 10px 22px -12px rgba(14,58,34,.35)!important;border-radius:999px!important;transition:box-shadow .2s}
+body.banca-home .banca-search:focus-within{box-shadow:0 0 0 2.5px var(--fo-sage2),0 12px 24px -12px rgba(14,58,34,.4)!important}
+
+/* ---------- abas dos setores com foto ---------- */
+body.banca-home .banca-tabs{background:rgba(252,246,232,.94)!important;-webkit-backdrop-filter:saturate(1.2) blur(8px);backdrop-filter:saturate(1.2) blur(8px);box-shadow:0 10px 18px -14px rgba(14,58,34,.45)!important;padding:10px 12px 12px!important;gap:8px!important;scroll-snap-type:x proximity}
+body.banca-home .banca-tabs button{scroll-snap-align:center;background:#fff!important;border:1.5px solid #fff!important;box-shadow:0 0 0 1.5px var(--fo-line),0 6px 12px -8px rgba(14,58,34,.35)!important;border-radius:999px!important;padding:5px 13px 5px 5px!important;gap:7px!important;font-weight:800!important;color:var(--fo-ink)!important;transition:transform .18s ease,box-shadow .18s ease}
+body.banca-home .banca-tabs button:active{transform:scale(.96)}
+body.banca-home .banca-tabs button.on{background:linear-gradient(180deg,#6fd35a,#22a52d 60%,#178a22)!important;color:#fff!important;border-color:#fff!important;box-shadow:0 0 0 1.5px #178a22,inset 0 2px 0 rgba(255,255,255,.45),0 10px 18px -8px rgba(23,138,34,.65)!important;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+body.banca-home .banca-tabs .bi{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:var(--fo-mint);flex:none;overflow:hidden;box-shadow:inset 0 0 0 2px #fff}
+body.banca-home .banca-tabs .bi.fo-photo{font-size:0;background:#fff center/cover no-repeat}
+body.banca-home .banca-tabs button.on .bi{box-shadow:inset 0 0 0 2px rgba(255,255,255,.9)}
+
+/* ---------- placa do setor em 3D ---------- */
+body.banca-home .banca-sign{background:linear-gradient(180deg,#fffdf6,#fff4dc)!important;border:1.5px solid #fff!important;box-shadow:0 0 0 1.5px var(--fo-line),0 12px 22px -14px rgba(14,58,34,.45)!important;border-radius:18px!important;padding:8px 10px!important;max-width:none!important}
+body.banca-home .banca-sign-t{font-size:19px;font-weight:900;color:var(--fo-deep);letter-spacing:-.3px;text-shadow:0 1px 0 #fff,0 2px 0 #cfe6c9,0 3px 0 #a9cfa2,0 6px 10px rgba(14,58,34,.18)}
+body.banca-home .banca-sign-t small{text-shadow:none;letter-spacing:0;font-size:11px;color:var(--fo-muted)!important;font-weight:700;margin-top:2px}
+body.banca-home .banca-arrow{width:36px!important;height:36px!important;background:#fff!important;border-radius:50%!important;box-shadow:0 0 0 1.5px var(--fo-line),0 6px 12px -6px rgba(14,58,34,.35);font-size:22px!important;color:var(--fo-deep)!important;transition:transform .15s}
+body.banca-home .banca-arrow:active{transform:scale(.92)}
+
+/* ---------- cartões com relevo ---------- */
+body.banca-home .banca-crates{gap:14px 10px!important;max-width:none!important;perspective:900px}
+body.banca-home .banca-crate{transform-style:preserve-3d;transition:transform .25s cubic-bezier(.2,.8,.3,1)}
+body.banca-home .banca-take{background:linear-gradient(180deg,#fff 0%,#fff 62%,var(--fo-paper) 100%)!important;border:1.5px solid #fff!important;box-shadow:0 0 0 1px var(--fo-line),var(--fo-shadow)!important;border-radius:20px!important;padding:6px 6px 8px!important;gap:4px!important;transition:box-shadow .25s ease,transform .25s cubic-bezier(.2,.8,.3,1);will-change:transform}
+body.banca-home .banca-take img{border-radius:15px!important;background:#fff!important;object-fit:contain!important;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+body.banca-home .banca-crate:hover .banca-take{box-shadow:0 0 0 1px var(--fo-line),var(--fo-shadow-up)!important}
+body.banca-home .banca-crate:hover .banca-take img{transform:scale(1.04)}
+body.banca-home .banca-take:active{transform:scale(.97)!important}
+body.banca-home .banca-tag{-webkit-line-clamp:1!important;min-height:0!important;white-space:nowrap!important;display:block!important;overflow:hidden;text-overflow:ellipsis;font-size:12.5px!important;font-weight:800!important;color:var(--fo-ink);padding:2px 3px 0!important}
+body.banca-home .banca-row{padding:0 3px!important;align-items:flex-end!important}
+body.banca-home .banca-price{font-size:13.5px!important;font-weight:900!important;color:var(--fo-deep)!important;letter-spacing:-.2px}
+body.banca-home .banca-price small{color:var(--fo-muted)!important;font-weight:700!important}
+body.banca-home .banca-price-off s{color:#8a8f80!important}
+body.banca-home .banca-plus{width:32px!important;height:32px!important;border-radius:50%!important;border:2.5px solid #fff!important;background:radial-gradient(circle at 35% 30%,#8fe07c 0,#2fb53a 45%,#178a22 100%)!important;color:#fff!important;font-size:20px!important;line-height:26px!important;font-weight:900!important;box-shadow:0 0 0 1px rgba(23,138,34,.35),0 6px 10px -4px rgba(23,138,34,.7)!important;text-shadow:0 1px 1px rgba(0,0,0,.25);transition:transform .15s}
+body.banca-home .banca-take:active .banca-plus{transform:scale(.88)}
+body.banca-home .banca-pct{left:11px!important;top:11px!important;background:linear-gradient(180deg,var(--fo-yellow2),var(--fo-yellow))!important;color:var(--fo-ink)!important;border-radius:999px!important;padding:5px 8px!important;font-weight:900!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 8px -3px rgba(166,120,0,.6)!important}
+body.banca-home .banca-info{top:11px!important;right:11px!important;width:28px!important;height:28px!important;background:rgba(255,255,255,.92)!important;color:var(--fo-deep)!important;box-shadow:0 0 0 1px var(--fo-line),0 4px 8px -3px rgba(14,58,34,.4)!important;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+
+/* no carrinho: borda verde clara e contador no lugar do + */
+body.banca-home .banca-crate.in-basket .banca-take{box-shadow:0 0 0 2.5px var(--fo-leaf2),var(--fo-shadow)!important}
+body.banca-home .banca-crate.in-basket .banca-plus{visibility:hidden}
+body.banca-home .banca-badge{top:auto!important;left:auto!important;right:6px!important;bottom:8px!important;transform:none!important;background:#fff!important;color:var(--fo-ink)!important;border-radius:999px!important;padding:2px!important;gap:2px!important;box-shadow:0 0 0 1.5px var(--fo-leaf2),0 8px 14px -6px rgba(23,138,34,.6)!important;font-size:12px!important;font-weight:900}
+body.banca-home .banca-badge b{min-width:30px;text-align:center;padding:0 2px;white-space:nowrap}
+body.banca-home .banca-badge button{width:28px!important;height:28px!important;border-radius:50%!important;background:var(--fo-mint)!important;color:var(--fo-deep)!important;font-size:17px!important;font-weight:900!important;line-height:1!important;border:0!important;cursor:pointer;transition:transform .12s}
+body.banca-home .banca-badge button.fo-plus{background:radial-gradient(circle at 35% 30%,#8fe07c 0,#2fb53a 45%,#178a22 100%)!important;color:#fff!important}
+body.banca-home .banca-badge button:active{transform:scale(.88)}
+@supports (top:1cqw){body.banca-home .banca-crate{container-type:inline-size}body.banca-home .banca-badge{bottom:auto!important;top:calc(100cqw - 46px)!important}}
+body.banca-home .banca-badge.fo-bump{animation:foBump .32s ease}
+@keyframes foBump{40%{transform:scale(1.12)}}
+body.banca-home .banca-crate.has-vars .banca-take{border-radius:20px 20px 0 0!important}
+body.banca-home .banca-vars{background:var(--fo-paper)!important;border:1.5px solid #fff!important;box-shadow:0 0 0 1px var(--fo-line),0 10px 18px -12px rgba(14,58,34,.35)!important;border-radius:0 0 18px 18px!important}
+
+/* entrada suave dos cartões ao trocar de setor */
+body.banca-home .banca-crate.fo-in{animation:foIn .42s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0) * 28ms)}
+@keyframes foIn{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+
+/* ---------- vitrine das cestas em carrossel 3D ---------- */
+body.banca-home .fo-flow{--cw:min(58vw,290px);display:flex!important;gap:0!important;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px calc(50% - var(--cw)/2) 26px!important;margin:0 -12px!important;scrollbar-width:none;perspective:1000px;-webkit-overflow-scrolling:touch}
+body.banca-home .fo-flow::-webkit-scrollbar{display:none}
+body.banca-home .fo-flow .banca-crate{flex:0 0 var(--cw);scroll-snap-align:center;transform:rotateY(var(--ry,0deg)) scale(var(--sc,1));opacity:var(--op,1);transition:transform .18s linear,opacity .18s linear;z-index:var(--z,1);margin:0 -6px}
+body.banca-home .fo-flow .banca-take{padding:8px 8px 10px!important}
+body.banca-home .fo-flow .banca-tag{font-size:15px!important;white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical}
+body.banca-home .fo-flow .banca-price{font-size:17px!important}
+body.banca-home .fo-flow-dots{display:flex;justify-content:center;gap:6px;margin:-12px 0 10px}
+body.banca-home .fo-flow-dots i{width:7px;height:7px;border-radius:999px;background:#d9cfb5;transition:width .25s,background .25s}
+body.banca-home .fo-flow-dots i.on{width:20px;background:var(--fo-leaf)}
+body.banca-home .fo-flow-word{position:relative;text-align:center;font-weight:900;font-size:56px;line-height:.8;letter-spacing:-2px;color:transparent;-webkit-text-stroke:1.5px rgba(15,106,20,.16);margin:6px 0 -40px;user-select:none;pointer-events:none}
+
+body.banca-home .fo-dock-empty{display:none}
+/* ---------- balcão de baixo mais enxuto ---------- */
+body.banca-home #bancaBasket{background:linear-gradient(180deg,#c8e1c2,#B8D5B2)!important;border-top:0!important;box-shadow:0 -1px 0 rgba(255,255,255,.7) inset,0 -10px 22px -8px rgba(14,58,34,.28)!important;border-radius:22px 22px 0 0;padding:6px 12px 8px!important}
+body.banca-home #bancaBasket:before{background:linear-gradient(180deg,#fff,var(--fo-butter))!important;box-shadow:0 0 0 1px var(--fo-line),0 4px 8px -4px rgba(14,58,34,.4)!important}
+body.banca-home .banca-sum{background:linear-gradient(180deg,#fffaf0,var(--fo-butter))!important;box-shadow:0 0 0 1px var(--fo-line),0 6px 10px -6px rgba(14,58,34,.45)!important;border-radius:14px!important}
+body.banca-home .banca-sum b{font-size:16px!important;letter-spacing:-.3px}
+body.banca-home .banca-note-btn,body.banca-home .banca-info-add,body.banca-home .banca-note-actions .go,body.banca-home #submitOrder,body.banca-home #checkout:not(:disabled){background:linear-gradient(180deg,#ffe57a 0%,var(--fo-yellow) 55%,#f0b400 100%)!important;color:var(--fo-ink)!important;border:0!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.65),inset 0 -2px 0 rgba(166,120,0,.25),0 10px 18px -8px rgba(166,120,0,.75)!important;font-weight:900!important;transition:transform .12s,filter .2s}
+body.banca-home .banca-note-btn:active,body.banca-home .banca-info-add:active,body.banca-home .banca-note-actions .go:active{transform:scale(.97)}
+body.banca-home .banca-note-btn:disabled,body.banca-home .banca-note-actions .go:disabled{background:#ece5d2!important;color:#8a8a7a!important;box-shadow:none!important}
+body.banca-home .banca-note-btn.fo-ready{animation:foGlow 1.6s ease-in-out 2}
+@keyframes foGlow{50%{filter:brightness(1.08);box-shadow:inset 0 2px 0 rgba(255,255,255,.65),0 0 0 6px rgba(253,200,40,.35),0 10px 18px -8px rgba(166,120,0,.75)}}
+body.banca-home .banca-pile img{border-radius:12px!important;box-shadow:0 0 0 2px #fff,0 6px 10px -4px rgba(14,58,34,.5)!important;border:0!important}
+
+/* ---------- nota (gaveta da cesta) ---------- */
+body.banca-home #bancaNote{background:rgba(14,58,34,.42)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+body.banca-home .banca-note-paper{background:linear-gradient(180deg,#fffdf7,#fff)!important;border-radius:28px 28px 0 0!important;box-shadow:0 -20px 40px -10px rgba(14,58,34,.4)!important;animation:foSheet .34s cubic-bezier(.2,.8,.3,1)}
+body.banca-home .banca-note-paper:before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:#e3dcc8;margin:-6px auto 10px;flex:none}
+@keyframes foSheet{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+body.banca-home .banca-note-paper h3{font-size:20px!important;font-weight:900;color:var(--fo-deep)}
+body.banca-home .banca-note-lines .nl{grid-template-columns:auto 1fr auto auto!important;border-bottom:1px solid #f1ead8!important;padding:9px 0!important}
+body.banca-home .banca-note-lines .fo-th{width:44px;height:44px;border-radius:12px;object-fit:contain;background:#fff;box-shadow:0 0 0 1px var(--fo-line)}
+body.banca-home .banca-note-lines .nl-p{font-weight:900;color:var(--fo-deep)}
+body.banca-home .banca-note-total{font-size:19px!important;color:var(--fo-ink);padding-top:6px;border-top:2px dashed #eadfc4}
+
+/* ---------- detalhe do produto ---------- */
+body.banca-home #bancaInfo{background:rgba(14,58,34,.42)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+body.banca-home .banca-info-sheet{background:linear-gradient(180deg,#fffdf7,#fff)!important;border-radius:28px 28px 0 0!important;animation:foSheet .34s cubic-bezier(.2,.8,.3,1)}
+body.banca-home .banca-info-sheet .x{background:#fff!important;box-shadow:0 0 0 1px var(--fo-line),0 6px 12px -6px rgba(14,58,34,.45)!important;color:var(--fo-ink)!important;font-weight:800;z-index:5;position:sticky!important;top:0!important;right:auto!important;float:right;margin:-2px -2px -38px 0}
+body.banca-home .fo-zoom{position:relative;margin-top:40px;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--fo-line),0 18px 30px -18px rgba(14,58,34,.45);cursor:zoom-in;touch-action:pan-y}
+body.banca-home .fo-zoom img{margin:0!important;display:block;transition:transform .2s ease;transform-origin:var(--zx,50%) var(--zy,50%)}
+body.banca-home .fo-zoom.on{cursor:zoom-out}
+body.banca-home .fo-zoom.on img{transform:scale(2)}
+body.banca-home .fo-zoom-hint{position:absolute;right:10px;bottom:10px;background:rgba(255,255,255,.92);border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800;color:var(--fo-deep);box-shadow:0 0 0 1px var(--fo-line);pointer-events:none}
+body.banca-home .banca-info-sheet h3{font-size:22px!important;font-weight:900;letter-spacing:-.3px}
+body.banca-home .banca-info-price{font-size:19px!important;font-weight:900!important;color:var(--fo-deep)!important}
+body.banca-home .fo-sec{margin-top:16px}
+body.banca-home .fo-sec>b{display:block;font-size:14px;font-weight:900;color:var(--fo-ink);margin-bottom:8px}
+body.banca-home .fo-sec>b small{font-weight:700;color:var(--fo-muted);margin-left:6px}
+/* o que vem na cesta */
+body.banca-home .fo-what{position:relative;background:linear-gradient(180deg,#f4faf2,#fff);border-radius:20px;padding:12px;box-shadow:0 0 0 1px #dcebd7}
+body.banca-home .fo-pills{display:flex;flex-wrap:wrap;gap:6px}
+body.banca-home .fo-pills span{display:inline-flex;align-items:center;gap:5px;background:#fff;border-radius:999px;padding:6px 10px 6px 6px;font-size:12.5px;font-weight:700;color:var(--fo-ink);box-shadow:0 0 0 1px var(--fo-line),0 6px 10px -8px rgba(14,58,34,.5);animation:foPill .4s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0) * 40ms)}
+body.banca-home .fo-pills span i{font-style:normal;min-width:24px;height:22px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;background:linear-gradient(180deg,#6fd35a,#22a52d);color:#fff;font-size:11.5px;font-weight:900}
+@keyframes foPill{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
+/* quanto você quer (por peso) */
+body.banca-home .fo-weights{display:flex;gap:8px;flex-wrap:wrap}
+body.banca-home .fo-weights button{flex:1 1 0;min-width:72px;border:0;border-radius:14px;padding:10px 8px;background:#fff;color:var(--fo-ink);font:inherit;font-weight:900;font-size:14px;box-shadow:0 0 0 1.5px var(--fo-line);cursor:pointer;transition:transform .12s,box-shadow .2s}
+body.banca-home .fo-weights button small{display:block;font-size:11px;font-weight:700;color:var(--fo-muted)}
+body.banca-home .fo-weights button.on{background:linear-gradient(180deg,#f2fbef,#e2f3dc);box-shadow:0 0 0 2px var(--fo-leaf2),0 8px 14px -10px rgba(23,138,34,.7)}
+body.banca-home .fo-weights button:active{transform:scale(.96)}
+/* combina com */
+body.banca-home .fo-pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body.banca-home .fo-pair{position:relative;background:#fff;border-radius:16px;padding:6px 6px 8px;box-shadow:0 0 0 1px var(--fo-line),0 10px 18px -14px rgba(14,58,34,.5);display:flex;flex-direction:column;gap:3px;min-width:0}
+body.banca-home .fo-pair img{width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:1;object-fit:contain;border-radius:11px;background:#fff;margin:0!important}
+body.banca-home .fo-pair b{font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fo-ink)}
+body.banca-home .fo-pair span{font-size:11.5px;font-weight:900;color:var(--fo-deep)}
+body.banca-home .fo-pair button{position:absolute;right:4px;bottom:22px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:radial-gradient(circle at 35% 30%,#8fe07c 0,#2fb53a 45%,#178a22 100%);color:#fff;font-weight:900;font-size:17px;line-height:1;box-shadow:0 6px 10px -4px rgba(23,138,34,.7);cursor:pointer}
+body.banca-home .fo-pair button.ok{background:var(--fo-ink);font-size:13px}
+
+/* ---------- outras telas ---------- */
+body.banca-home #customerOrders,body.banca-home #accountProfile,body.banca-home .profile-card,body.banca-home .order-card{background:#fff!important;box-shadow:0 0 0 1px var(--fo-line),var(--fo-shadow)!important;border-radius:22px!important}
+body.banca-home .fo-orders-empty{display:grid;gap:10px;justify-items:center;text-align:center;padding:18px 8px 6px}
+body.banca-home .fo-orders-empty .ico{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(180deg,#f2fbef,#dcefd6);box-shadow:inset 0 0 0 2px #fff,0 10px 18px -10px rgba(14,58,34,.45)}
+body.banca-home .fo-orders-empty .ico svg{width:30px;height:30px;stroke:var(--fo-deep);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.banca-home .fo-orders-empty p{margin:0;color:var(--fo-muted);font-size:14px;max-width:30ch}
+body.banca-home .fo-orders-empty button{border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:900;font-size:15px;color:var(--fo-ink);background:linear-gradient(180deg,#ffe57a 0%,var(--fo-yellow) 55%,#f0b400 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.65),0 10px 18px -8px rgba(166,120,0,.75);cursor:pointer}
+body.banca-home #accountClose{background:#fff!important;color:var(--fo-ink)!important;box-shadow:0 0 0 1px var(--fo-line),0 6px 12px -6px rgba(14,58,34,.45)!important;opacity:1!important;z-index:5}
+
+/* ---------- computador: vitrine larga e nota fixa ao lado ---------- */
+@media (min-width:1024px){
+ body.banca-home .wrap{max-width:1240px!important}
+ body.banca-home #bancaHome{margin:0!important;padding-right:356px}
+ body.banca-home .banca-top{border-radius:0 0 28px 28px}
+ body.banca-home .banca-search{max-width:640px;margin:26px auto 0!important}
+ body.banca-home .banca-tabs{border-radius:0 0 18px 18px;justify-content:center;flex-wrap:wrap;overflow:visible}
+ body.banca-home .banca-panel{padding:16px 4px 170px!important}
+ body.banca-home .banca-crates{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:18px 16px!important}
+ body.banca-home .banca-tag{font-size:13.5px!important}
+ body.banca-home .banca-price{font-size:15px!important}
+ body.banca-home #bancaBasket{display:none!important}
+ body.banca-home .fo-flow{--cw:300px;margin:0!important}
+ body.banca-home .mobile-nav{left:50%!important;right:auto!important;width:560px!important;transform:translateX(calc(-50% - 178px))!important}
+ /* nota fixa */
+ body.banca-home.fo-dock #bancaNote{position:fixed!important;inset:auto!important;top:20px!important;bottom:20px!important;right:max(20px,calc((100vw - 1240px)/2 + 16px))!important;width:330px!important;background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;display:flex!important;align-items:stretch!important;z-index:30!important}
+ body.banca-home.fo-dock #bancaNote[hidden]{display:flex!important}
+ body.banca-home.fo-dock .banca-note-paper{border-radius:26px!important;max-height:none!important;height:100%;box-shadow:0 0 0 1px var(--fo-line),0 24px 40px -20px rgba(14,58,34,.45)!important;animation:none}
+ body.banca-home.fo-dock .banca-note-paper:before{display:none}
+ body.banca-home.fo-dock .banca-note-actions .back{display:none}
+ body.banca-home.fo-dock.fo-empty .fo-dock-empty{display:grid;gap:8px;justify-items:center;text-align:center;padding:30px 10px;color:var(--fo-muted);font-weight:700}
+ body.banca-home.fo-dock.fo-empty .fo-dock-empty svg{width:44px;height:44px;stroke:var(--fo-sage2);fill:none;stroke-width:1.6}
+ body.banca-home.fo-dock.fo-empty .banca-note-lines,body.banca-home.fo-dock.fo-empty .banca-note-foot{display:none}
+ body.banca-home #bancaInfo{align-items:center!important}
+ body.banca-home .banca-info-sheet{border-radius:28px!important;max-width:560px!important}
+}
+/* dock só na tela de feira */
+body.banca-home.fo-dock:not(.banca-on-home) #bancaNote{display:none!important}
+
+@media (prefers-reduced-motion:reduce){
+ body.banca-home *{animation:none!important;transition:none!important}
+ body.banca-home .fo-flow .banca-crate{transform:none!important;opacity:1!important}
+}
