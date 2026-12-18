@@ -134,6 +134,9 @@
   let lastCount=-1;
   const onBasket=()=>{const t=F.totals();const n=t.items.length;const btn=$('#bancaBasket [data-banca-note]');if(btn&&lastCount===0&&n>0&&!reduce){btn.classList.remove('fo-ready');void btn.offsetWidth;btn.classList.add('fo-ready');}lastCount=n;refreshDock();};
   const panel=$('#bancaPanel'),tabs=$('#bancaHome .banca-tabs');
+  // o total do balcão pulsa quando muda, pra confirmar que o produto entrou ou saiu
+  const tot=document.querySelector('#bancaBasket [data-banca-total]');
+  if(tot){let last=tot.textContent;new MutationObserver(()=>{if(tot.textContent!==last){last=tot.textContent;bump(tot.closest('.banca-sum')||tot);}}).observe(tot,{childList:true,characterData:true,subtree:true});}
   if(panel)new MutationObserver(muts=>{decorateCrates();muts.forEach(m=>{const b=m.target.nodeType===3?m.target.parentElement:m.target;if(b&&b.matches&&b.matches('.banca-badge b'))bump(b.parentElement);});}).observe(panel,{childList:true,subtree:true,characterData:true});
   if(tabs)new MutationObserver(decorateTabs).observe(tabs,{childList:true});
   const total=$('#bancaBasket [data-banca-total]');if(total)new MutationObserver(onBasket).observe(total,{childList:true,characterData:true,subtree:true});
