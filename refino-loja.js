@@ -77,7 +77,7 @@
    const h=$('h3',box);if(h&&h.textContent!=='Sua nota')h.textContent='Sua nota';
    const sub=$('.sub',box);if(sub)sub.textContent='Confira antes de continuar';
    $$('.banca-note-lines .nl',box).forEach(nl=>{if($('.fo-th',nl))return;const id=$('[data-banca-note-plus]',nl)?.dataset.bancaNotePlus;const p=byId(id);if(!p)return;const im=document.createElement('img');im.className='fo-th';im.alt='';im.loading='lazy';im.src=F.thumb(p.image);im.onerror=()=>{im.onerror=null;im.src=p.image||'';};nl.prepend(im);});
-   if(!$('.fo-dock-empty',box)){const e=document.createElement('div');e.className='fo-dock-empty';e.innerHTML='<img src="./imagens/onzinho.jpg?v=natal23" alt="Onzinho, mascote da Feira On">Sua cesta está vazia.<br>Toque no + pra começar.';$('.banca-note-paper',box)?.insertBefore(e,$('.banca-note-lines',box));}
+   if(!$('.fo-dock-empty',box)){const e=document.createElement('div');e.className='fo-dock-empty';e.innerHTML='<img src="./imagens/onzinho.jpg" alt="Onzinho, mascote da Feira On">Sua cesta está vazia.<br>Toque no + pra começar.';$('.banca-note-paper',box)?.insertBefore(e,$('.banca-note-lines',box));}
   };
   const dockMQ=matchMedia('(min-width:1024px)');
   const refreshDock=()=>{
@@ -223,7 +223,7 @@
    const tipMsg=$('#bancaTip .tip-msg b');if(tipMsg&&tipMsg.textContent.includes('⭐'))tipMsg.textContent=tipMsg.textContent.replace(/\s*⭐\s*/,'');
    // Onzinho no Assistente
    const head=$('#assistantSheet .assistant-heading');
-   if(head&&!$('.fo-onzinho',head)){const im=document.createElement('img');im.className='fo-onzinho';im.src='./imagens/onzinho.jpg?v=natal23';im.alt='Onzinho, mascote da Feira On';head.prepend(im);}
+   if(head&&!$('.fo-onzinho',head)){const im=document.createElement('img');im.className='fo-onzinho';im.src='./imagens/onzinho.jpg';im.alt='Onzinho, mascote da Feira On';head.prepend(im);}
    // rodapé institucional (só fatos já publicados na loja)
    const home=$('#bancaHome');
    if(home&&!$('.fo-footer',home)){const f=document.createElement('footer');f.className='fo-footer';
